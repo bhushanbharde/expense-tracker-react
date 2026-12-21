@@ -1,0 +1,42 @@
+:root {
+  /* Brand */
+  --brand-primary: #5B4CF5;
+  --brand-primary-dark: #3F31D6;
+  --brand-primary-soft: #EEECFF;
+  --brand-accent: #22C55E;
+
+  /* Background */
+  --bg-page: #F6F7FB;
+  --bg-surface: #FFFFFF;
+  --bg-dark: #141432;
+
+  /* Text */
+  --text-primary: #141432;
+  --text-secondary: #6B6F8A;
+  --text-inverse: #FFFFFF;
+
+  /* Border */
+  --border-default: #E4E6F0;
+
+  /* Status */
+  --status-success: #16A34A;
+  --status-danger: #EF4444;
+  --status-warning: #F59E0B;
+
+  /* Typography */
+  --font-family: "Inter", sans-serif;
+
+  --font-size-display: 32px;
+  --font-size-heading-lg: 24px;
+  --font-size-heading-md: 20px;
+  --font-size-title: 16px;
+  --font-size-body: 14px;
+  --font-size-caption: 12px;
+
+  --line-height-display: 40px;
+  --line-height-heading-lg: 32px;
+  --line-height-heading-md: 28px;
+  --line-height-title: 24px;
+  --line-height-body: 20px;
+  --line-height-caption: 16px;
+}
