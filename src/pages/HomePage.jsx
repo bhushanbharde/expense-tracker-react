@@ -88,6 +88,44 @@ export default function HomePage({ onNavigate }) {
     undoDeleteExpense,
   } = useExpenseData();
 
+  const CATEGORY_COLORS = {
+    Food: {
+      color: '#EA8A16',
+      background: '#feeccf'
+    },
+    Transport: {
+      color: '#3985E8',
+      background: '#d3e3fd'
+    },
+    Bills: {
+      color: '#8B5CF6',
+      background: '#e8dffd'
+    },
+    Shopping: {
+      color: '#E65A9E',
+      background: '#ffdfef'
+    },
+    Health: {
+      color: '#16A36A',
+      background: '#daffee'
+    },
+    Other: {
+      color: '#777B92',
+      background: '#F0F1F5'
+    }
+  };
+
+  function getCategoryColors(categoryName) {
+    const aliases = {
+      'Food & Dining': 'Food',
+      Healthcare: 'Health'
+    };
+
+    const normalizedName = aliases[categoryName] || categoryName;
+
+    return CATEGORY_COLORS[normalizedName] || CATEGORY_COLORS.Other;
+  }
+
   function openAddExpense() {
     setSelectedExpense(null);
     setIsExpenseFormOpen(true);
@@ -334,11 +372,16 @@ export default function HomePage({ onNavigate }) {
           {categories.length > 0 ? (
             categories.map((category) => {
               const Icon = category.icon;
+              const colors = getCategoryColors(category.name);
 
               return (
                 <div
                   className="home-category-item"
                   key={category.name}
+                  style={{
+                    '--category-color': colors.color,
+                    '--category-background': colors.background
+                  }}
                 >
                   <div className="category-icon">
                     <Icon size={19} />
@@ -354,7 +397,7 @@ export default function HomePage({ onNavigate }) {
                       <div
                         className="category-progress-fill"
                         style={{
-                          width: `${category.percentage}%`,
+                          width: `${category.percentage}%`
                         }}
                       />
                     </div>
@@ -430,13 +473,20 @@ export default function HomePage({ onNavigate }) {
           {transactions.length > 0 ? (
             transactions.map((transaction) => {
               const Icon = transaction.icon;
+              const colors = getCategoryColors(transaction.category);
 
               return (
                 <div
                   className="home-transaction-item"
                   key={transaction.id}
                 >
-                  <div className="transaction-icon">
+                  <div
+                    className="transaction-icon"
+                    style={{
+                      '--category-color': colors.color,
+                      '--category-background': colors.background
+                    }}
+                  >
                     <Icon size={19} />
                   </div>
 

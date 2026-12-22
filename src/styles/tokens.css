@@ -1,3 +1,4 @@
+
 :root {
   /* Brand */
   --brand-primary: #5B4CF5;
@@ -16,7 +17,7 @@
   --text-inverse: #FFFFFF;
 
   /* Border */
-  --border-default: #E4E6F0;
+  --border-default-default: #E4E6F0;
 
   /* Status */
   --status-success: #16A34A;
@@ -39,4 +40,36 @@
   --line-height-title: 24px;
   --line-height-body: 20px;
   --line-height-caption: 16px;
+  --progress-track: #F0F0F6;
+}
+
+/* =================================
+   Dark Theme
+================================= */
+
+:root[data-theme="dark"] {
+  /* Brand */
+  --brand-primary: #8177FF;
+  --brand-primary-dark: #6B60F5;
+  --brand-primary-soft: #302B55;
+  --brand-accent: #4ADE80;
+
+  /* Background */
+  --bg-page: #11111F;
+  --bg-surface: #1C1C2E;
+  --bg-dark: #090914;
+
+  /* Text */
+  --text-primary: #F1F1FA;
+  --text-secondary: #A1A1B8;
+  --text-inverse: #141432;
+
+  /* Border */
+  --border-default: #323248;
+
+  /* Status */
+  --status-success: #4ADE80;
+  --status-danger: #F87171;
+  --status-warning: #FBBF24;
+  --progress-track: #323248;
 }

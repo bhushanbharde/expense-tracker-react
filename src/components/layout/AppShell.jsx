@@ -1,3 +1,6 @@
+
+import { useEffect, useState } from 'react';
+
 import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import PageHeader from './PageHeader';
@@ -5,8 +8,9 @@ import PageHeader from './PageHeader';
 import HomePage from '../../pages/HomePage';
 import ProfilePage from '../../pages/ProfilePage';
 import TransactionsPage from '../../pages/TransactionsPage';
-import { useEffect, useState } from 'react';
 import SettingsPage from '../../pages/SettingsPage';
+
+const THEME_KEY = 'expense-tracker:theme';
 
 const pageDetails = {
   home: {
@@ -35,6 +39,16 @@ function AppShell() {
   const [activePage, setActivePage] = useState('home');
 
   const currentPage = pageDetails[activePage];
+
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+
+    document.documentElement.dataset.theme = initialTheme;
+
+    return initialTheme;
+  });
+
   const [installPrompt, setInstallPrompt] = useState(null);
 
   const [isAppInstalled, setIsAppInstalled] = useState(() => (
@@ -42,6 +56,24 @@ function AppShell() {
     window.navigator.standalone === true
   ));
 
+  // Persist and apply theme globally.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+
+    const themeColor = document.querySelector(
+      'meta[name="theme-color"]'
+    );
+
+    if (themeColor) {
+      themeColor.setAttribute(
+        'content',
+        theme === 'dark' ? '#141432' : '#F6F7FB'
+      );
+    }
+  }, [theme]);
+
+  // PWA installation handling.
   useEffect(() => {
     function handleBeforeInstallPrompt(event) {
       event.preventDefault();
@@ -115,6 +147,8 @@ function AppShell() {
             <SettingsPage
               installPrompt={installPrompt}
               isAppInstalled={isAppInstalled}
+              theme={theme}
+              onThemeChange={setTheme}
             />
           )}
 

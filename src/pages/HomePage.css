@@ -16,14 +16,14 @@
 .home-greeting,
 .home-date,
 .home-section-heading p {
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 20px;
   margin: 0;
 }
 
 .home-welcome h2 {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 24px;
   line-height: 32px;
   font-weight: 700;
@@ -31,17 +31,17 @@
 }
 
 .home-month-label {
-  background: #FFFFFF;
-  border: 1px solid #E4E6F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 12px;
   padding: 10px 14px;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
 }
 
 .home-summary-card {
-  background: #5B4CF5;
+  background: var(--brand-primary);
   color: #FFFFFF;
   border-radius: 20px;
   padding: 26px;
@@ -55,7 +55,7 @@
 }
 
 .summary-label {
-  color: #EEECFF;
+  color: var(--brand-primary-soft);
   font-size: 14px;
   margin: 0 0 10px;
 }
@@ -65,6 +65,7 @@
   line-height: 40px;
   font-weight: 700;
   margin: 0;
+  color: #FFFFFF;
 }
 
 .summary-icon {
@@ -92,7 +93,7 @@
 }
 
 .comparison-muted {
-  color: #EEECFF;
+  color: var(--brand-primary-soft);
   font-weight: 400;
 }
 
@@ -100,8 +101,8 @@
 .home-categories-section,
 .home-quick-actions,
 .home-recent-section {
-  background: #FFFFFF;
-  border: 1px solid #E4E6F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 18px;
   padding: 22px;
 }
@@ -115,7 +116,7 @@
 }
 
 .home-section-heading h3 {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
@@ -130,7 +131,7 @@
   gap: 4px;
   border: 0;
   background: transparent;
-  color: #5B4CF5;
+  color: var(--brand-primary);
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -139,7 +140,7 @@
 }
 
 .icon-action {
-  color: #6B6F8A;
+  color: var(--text-secondary);
   padding: 4px;
 }
 
@@ -150,19 +151,19 @@
   margin-bottom: 16px;
 }
 
-.budget-amounts > div {
+.budget-amounts>div {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
 .budget-caption {
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .budget-amounts strong {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 18px;
   line-height: 26px;
   font-weight: 600;
@@ -177,14 +178,14 @@
   width: 100%;
   height: 8px;
   overflow: hidden;
-  background: #EEECFF;
+  background: var(--brand-primary-soft);
   border-radius: 20px;
 }
 
 .budget-progress-fill,
 .category-progress-fill {
   height: 100%;
-  background: #5B4CF5;
+  background: var(--brand-primary);
   border-radius: inherit;
 }
 
@@ -193,7 +194,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 10px;
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -217,8 +218,8 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  background: #EEECFF;
-  color: #5B4CF5;
+  background: var(--category-background, var(--brand-primary-soft));
+  color: var(--category-color, var(--brand-primary));
   border-radius: 13px;
 }
 
@@ -236,13 +237,13 @@
 }
 
 .category-info strong {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
 }
 
 .category-info span {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -250,11 +251,13 @@
 
 .category-progress-track {
   height: 6px;
-  background: #F0F0F6;
+  background: var(--progress-track);
 }
 
 .category-progress-fill {
-  background: #5B4CF5;
+  background: var(--category-color, var(--brand-primary));
+  height: 100%;
+  border-radius: inherit;
 }
 
 .quick-action-list {
@@ -270,10 +273,10 @@
   justify-content: center;
   gap: 10px;
   min-height: 100px;
-  border: 1px solid #E4E6F0;
+  border: 1px solid var(--border-default);
   border-radius: 14px;
-  background: #FFFFFF;
-  color: #141432;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -286,8 +289,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #EEECFF;
-  color: #5B4CF5;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
 }
 
 .home-transaction-item {
@@ -305,18 +308,18 @@
 }
 
 .transaction-details strong {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
 }
 
 .transaction-details span {
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .transaction-amount {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -365,4 +368,11 @@
   .category-info span {
     font-size: 12px;
   }
+}
+
+:root[data-theme="dark"] .category-icon,
+:root[data-theme="dark"] .transaction-icon {
+  background: color-mix(in srgb,
+      var(--category-color) 20%,
+      var(--bg-surface));
 }

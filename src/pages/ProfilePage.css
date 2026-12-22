@@ -1,4 +1,6 @@
 
+/* ---------- Profile Page ---------- */
+
 .profile-page {
   display: flex;
   flex-direction: column;
@@ -11,8 +13,8 @@
   align-items: center;
   gap: 16px;
   padding: 24px;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e4e6f0);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 20px;
 }
 
@@ -24,8 +26,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  color: var(--color-primary, #5b4cf5);
-  background: var(--color-primary-soft, #eeecff);
+  color: var(--brand-primary);
+  background: var(--brand-primary-soft);
   border-radius: 50%;
 }
 
@@ -41,14 +43,14 @@
 
 .profile-account-info h2 {
   margin: 0 0 5px;
-  color: var(--color-text-primary, #141432);
+  color: var(--text-primary);
   font-size: 18px;
   font-weight: 600;
 }
 
 .profile-account-info p {
   margin: 0;
-  color: var(--color-text-secondary, #6b6f8a);
+  color: var(--text-secondary);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -61,8 +63,8 @@
   width: fit-content;
   min-height: 46px;
   padding: 0 22px;
-  color: #fff;
-  background: var(--color-primary, #5b4cf5);
+  color: #FFFFFF;
+  background: var(--brand-primary);
   border: none;
   border-radius: 12px;
   font: inherit;
@@ -73,7 +75,7 @@
 }
 
 .profile-auth-button:hover:not(:disabled) {
-  background: var(--color-primary-dark, #3f31d6);
+  background: var(--brand-primary-dark);
   transform: translateY(-1px);
 }
 
@@ -85,28 +87,20 @@
 .profile-error {
   margin: 0;
   padding: 12px 14px;
-  color: #b91c1c;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  color: var(--status-danger);
+  background: var(--bg-surface);
+  border: 1px solid var(--status-danger);
   border-radius: 10px;
   font-size: 13px;
 }
 
 .profile-loading {
   padding: 24px;
-  color: var(--color-text-secondary, #6b6f8a);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
-@media (max-width: 600px) {
-  .profile-account-card {
-    padding: 18px;
-  }
-
-  .profile-auth-button {
-    width: 100%;
-  }
-}
+/* ---------- Restore Backup ---------- */
 
 .profile-restore-card {
   display: flex;
@@ -114,39 +108,38 @@
   align-items: flex-start;
   gap: 16px;
   padding: 24px;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e4e6f0);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 20px;
 }
 
 .profile-restore-card h3 {
   margin: 0 0 6px;
-  color: var(--color-text-primary, #141432);
+  color: var(--text-primary);
   font-size: 16px;
   font-weight: 600;
 }
 
 .profile-restore-card p {
   margin: 0;
-  color: var(--color-text-secondary, #6b6f8a);
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
 }
 
 .profile-restore-note {
-  color: var(--color-text-secondary, #6b6f8a);
+  color: var(--text-secondary);
 }
 
 .profile-success {
-  color: #15803d !important;
+  color: var(--status-success) !important;
   font-weight: 500;
 }
-
 
 /* ---------- Delete Expense ---------- */
 
 .delete-action {
-  color: var(--danger, #EF4444);
+  color: var(--status-danger);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -167,20 +160,20 @@
   width: 100%;
   max-width: 380px;
   padding: 24px;
-  background: var(--surface, #FFFFFF);
+  background: var(--bg-surface);
   border-radius: 20px;
   box-shadow: 0 16px 48px rgba(20, 20, 50, 0.18);
 }
 
 .expense-confirm-dialog h3 {
   margin: 0 0 10px;
-  color: var(--text-primary, #141432);
+  color: var(--text-primary);
   font-size: 18px;
 }
 
 .expense-confirm-dialog p {
   margin: 0;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -203,13 +196,13 @@
 }
 
 .expense-confirm-actions button:first-child {
-  color: var(--text-primary, #141432);
-  background: var(--primary-soft, #EEECFF);
+  color: var(--text-primary);
+  background: var(--brand-primary-soft);
 }
 
 .expense-confirm-actions .delete-confirm-button {
   color: #FFFFFF;
-  background: var(--danger, #EF4444);
+  background: var(--status-danger);
 }
 
 /* ---------- Undo Notification ---------- */
@@ -227,10 +220,11 @@
   width: max-content;
   max-width: calc(100% - 32px);
   padding: 13px 18px;
+  border: 1px solid var(--border-default);
   border-radius: 12px;
-  background: #252545;
-  color: #FFFFFF;
-  box-shadow: 0 8px 28px rgba(20, 20, 50, 0.2);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 8px 28px rgba(20, 20, 50, 0.12);
   font-size: 14px;
 }
 
@@ -238,10 +232,22 @@
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: #BDB6FF;
+  color: var(--brand-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 600px) {
+  .profile-account-card {
+    padding: 18px;
+  }
+
+  .profile-auth-button {
+    width: 100%;
+  }
 }
 
 @media (min-width: 768px) {

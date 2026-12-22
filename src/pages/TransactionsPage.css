@@ -7,7 +7,7 @@
   gap: 20px;
   max-width: 1100px;
   margin: 0 auto;
-  color: #141432;
+  color: var(--text-primary);
 }
 
 /* ---------- Search ---------- */
@@ -18,10 +18,10 @@
   gap: 12px;
   min-height: 54px;
   padding: 0 16px;
-  background: #FFFFFF;
-  border: 1px solid #E4E6F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 14px;
-  color: #6B6F8A;
+  color: var(--text-secondary);
 }
 
 .transaction-search input {
@@ -30,13 +30,13 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: #141432;
+  color: var(--text-primary);
   font: inherit;
   font-size: 14px;
 }
 
 .transaction-search input::placeholder {
-  color: #85889D;
+  color: var(--text-secondary);
 }
 
 .transaction-search button {
@@ -45,7 +45,7 @@
   padding: 4px;
   border: 0;
   background: transparent;
-  color: #6B6F8A;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -66,10 +66,10 @@
 .transaction-filters button {
   min-height: 39px;
   padding: 0 20px;
-  border: 1px solid #E4E6F0;
+  border: 1px solid var(--border-default);
   border-radius: 30px;
-  background: #FFFFFF;
-  color: #141432;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -78,8 +78,8 @@
 }
 
 .transaction-filters button.active {
-  border-color: #141432;
-  background: #141432;
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
   color: #FFFFFF;
 }
 
@@ -90,8 +90,8 @@
   align-items: center;
   gap: 13px;
   padding: 18px;
-  background: #FFFFFF;
-  border: 1px solid #E4E6F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
 }
 
@@ -102,8 +102,8 @@
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: #EEECFF;
-  color: #5B4CF5;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
 }
 
 .transaction-summary > div:nth-child(2),
@@ -114,12 +114,12 @@
 }
 
 .transaction-summary span {
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .transaction-summary strong {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 17px;
   font-weight: 600;
 }
@@ -145,7 +145,7 @@
 
 .transaction-section-heading h3 {
   margin: 0 0 4px;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 17px;
   line-height: 24px;
   font-weight: 600;
@@ -153,7 +153,7 @@
 
 .transaction-section-heading p {
   margin: 0;
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -165,7 +165,7 @@
 
 .transaction-date-group > h4 {
   margin: 0 4px;
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 12px;
   line-height: 18px;
   font-weight: 600;
@@ -177,8 +177,8 @@
   display: flex;
   flex-direction: column;
   padding: 6px 16px;
-  background: #FFFFFF;
-  border: 1px solid #EEF0F6;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 18px;
 }
 
@@ -190,7 +190,7 @@
   min-height: 76px;
   padding: 12px 2px;
   border: 0;
-  border-bottom: 1px solid #F0F0F6;
+  border-bottom: 1px solid var(--border-default);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -207,6 +207,8 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
+  background: var(--category-background, var(--brand-primary-soft));
+  color: var(--category-color, var(--brand-primary));
 }
 
 .transaction-history-details {
@@ -219,7 +221,7 @@
 
 .transaction-history-details strong {
   overflow: hidden;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -227,12 +229,12 @@
 }
 
 .transaction-history-details span {
-  color: #85889D;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .transaction-history-amount {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -240,7 +242,7 @@
 
 .transaction-chevron {
   flex-shrink: 0;
-  color: #A0A2B3;
+  color: var(--text-secondary);
 }
 
 /* ---------- Empty State ---------- */
@@ -251,27 +253,27 @@
   align-items: center;
   justify-content: center;
   padding: 48px 20px;
-  background: #FFFFFF;
-  border: 1px solid #E4E6F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 18px;
   text-align: center;
 }
 
 .transaction-empty-state > svg {
-  color: #5B4CF5;
+  color: var(--brand-primary);
   margin-bottom: 14px;
 }
 
 .transaction-empty-state h3 {
   margin: 0 0 7px;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 16px;
 }
 
 .transaction-empty-state p {
   max-width: 280px;
   margin: 0;
-  color: #6B6F8A;
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 20px;
 }
@@ -287,7 +289,7 @@
 
 .transaction-detail-header h2 {
   margin: 0;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 18px;
   font-weight: 600;
 }
@@ -299,8 +301,8 @@
   place-items: center;
   border: 0;
   border-radius: 14px;
-  background: #F6F7FB;
-  color: #141432;
+  background: var(--bg-page);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -323,18 +325,20 @@
   place-items: center;
   margin-bottom: 14px;
   border-radius: 22px;
+  background: var(--category-background, var(--brand-primary-soft));
+  color: var(--category-color, var(--brand-primary));
 }
 
 .transaction-detail-hero h3 {
   margin: 0 0 10px;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 17px;
   font-weight: 600;
 }
 
 .transaction-detail-hero h1 {
   margin: 0 0 12px;
-  color: #141432;
+  color: var(--text-primary);
   font-size: 34px;
   line-height: 42px;
   font-weight: 700;
@@ -343,8 +347,8 @@
 .transaction-status {
   padding: 6px 13px;
   border-radius: 20px;
-  background: #DCFCE7;
-  color: #16A34A;
+  background: var(--brand-primary-soft);
+  color: var(--status-success);
   font-size: 12px;
   font-weight: 500;
 }
@@ -354,7 +358,7 @@
   flex-direction: column;
   padding: 12px 20px;
   border-radius: 18px;
-  background: #F6F7FB;
+  background: var(--bg-page);
 }
 
 .transaction-detail-row {
@@ -363,7 +367,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid #E4E6F0;
+  border-bottom: 1px solid var(--border-default);
 }
 
 .transaction-detail-row:last-child {
@@ -371,12 +375,12 @@
 }
 
 .transaction-detail-row span {
-  color: #777B92;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .transaction-detail-row strong {
-  color: #141432;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
   text-align: right;
@@ -394,12 +398,51 @@
   min-height: 48px;
   border: 0;
   border-radius: 13px;
-  background: #5B4CF5;
+  background: var(--brand-primary);
   color: #FFFFFF;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* ---------- Load More ---------- */
+
+.transaction-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--border-default);
+  border-radius: 13px;
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.transaction-load-more span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ---------- Search Loader ---------- */
+
+.transaction-search-loader {
+  flex-shrink: 0;
+  color: var(--brand-primary);
+  animation: transaction-search-spin 0.8s linear infinite;
+}
+
+@keyframes transaction-search-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ---------- Responsive ---------- */
@@ -440,38 +483,13 @@
   }
 }
 
+/* ---------- Dark Theme Category Icons ---------- */
 
-.transaction-load-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid #E4E6F0;
-  border-radius: 13px;
-  background: #FFFFFF;
-  color: #5B4CF5;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.transaction-load-more span {
-  color: #85889D;
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.transaction-search-loader {
-  flex-shrink: 0;
-  color: #5B4CF5;
-  animation: transaction-search-spin 0.8s linear infinite;
-}
-
-@keyframes transaction-search-spin {
-  to {
-    transform: rotate(360deg);
-  }
+:root[data-theme="dark"] .transaction-history-icon,
+:root[data-theme="dark"] .transaction-detail-icon {
+  background: color-mix(
+    in srgb,
+    var(--category-color, var(--brand-primary)) 20%,
+    var(--bg-surface)
+  );
 }

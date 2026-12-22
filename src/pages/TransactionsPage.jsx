@@ -57,7 +57,14 @@ const CATEGORY_COLORS = {
 };
 
 function getCategoryColor(category) {
-  return CATEGORY_COLORS[category] || CATEGORY_COLORS.Other;
+  const aliases = {
+    'Food & Dining': 'Food',
+    Healthcare: 'Health'
+  };
+
+  const normalizedCategory = aliases[category] || category;
+
+  return CATEGORY_COLORS[normalizedCategory] || CATEGORY_COLORS.Other;
 }
 
 function getCategoryIcon(category) {
@@ -187,8 +194,8 @@ export default function TransactionsPage() {
           <div
             className="transaction-detail-icon"
             style={{
-              color: getCategoryColor(selectedExpense.category).color,
-              backgroundColor: getCategoryColor(selectedExpense.category).background
+              '--category-color': getCategoryColor(selectedExpense.category).color,
+              '--category-background': getCategoryColor(selectedExpense.category).background
             }}
           >
             <Icon size={30} />
@@ -344,8 +351,8 @@ export default function TransactionsPage() {
                       <div
                         className="transaction-history-icon"
                         style={{
-                          color: getCategoryColor(expense.category).color,
-                          backgroundColor: getCategoryColor(expense.category).background
+                          '--category-color': getCategoryColor(expense.category).color,
+                          '--category-background': getCategoryColor(expense.category).background
                         }}
                       >
                         <Icon size={20} />

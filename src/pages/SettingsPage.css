@@ -8,15 +8,15 @@
 .settings-section h3 {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-secondary, #6B6F8A);
   margin: 0 0 12px;
 }
 
 .settings-card {
-  background: var(--surface, #FFFFFF);
+  background: var(--bg-surface, #FFFFFF);
   border-radius: 20px;
   padding: 12px 18px;
-  border: 1px solid var(--border, #E4E6F0);
+  border: 1px solid var(--border-default, #E4E6F0);
 }
 
 .settings-option {
@@ -34,8 +34,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 13px;
-  background: var(--primary-soft, #EEECFF);
-  color: var(--primary, #5B4CF5);
+  background: var(--brand-primary-soft, #EEECFF);
+  color: var(--brand-primary, #5B4CF5);
 }
 
 .settings-option-content {
@@ -57,6 +57,46 @@
   margin: 0;
 }
 
+/* Theme selection */
+
+.settings-theme-options {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0 8px 60px;
+}
+
+.settings-theme-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 110px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-default, #E4E6F0);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-secondary, #6B6F8A);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.settings-theme-button.active {
+  background: var(--brand-primary-soft, #EEECFF);
+  border-color: var(--brand-primary, #5B4CF5);
+  color: var(--brand-primary, #5B4CF5);
+}
+
+.settings-theme-button:focus-visible,
+.settings-install-button:focus-visible {
+  outline: 2px solid var(--brand-primary, #5B4CF5);
+  outline-offset: 3px;
+}
+
+/* Install button */
+
 .settings-install-button {
   display: inline-flex;
   align-items: center;
@@ -65,7 +105,7 @@
   padding: 10px 15px;
   border: none;
   border-radius: 10px;
-  background: var(--primary, #5B4CF5);
+  background: var(--brand-primary, #5B4CF5);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
@@ -82,14 +122,16 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--success, #16A34A);
+  color: var(--status-success, #16A34A);
   font-size: 13px;
   font-weight: 600;
   flex-shrink: 0;
 }
 
+/* Installation instructions */
+
 .settings-install-note {
-  border-top: 1px solid var(--border, #E4E6F0);
+  border-top: 1px solid var(--border-default, #E4E6F0);
   padding: 14px 0 4px;
   margin-top: 10px;
 }
@@ -108,7 +150,7 @@
 .settings-install-note button {
   border: none;
   background: transparent;
-  color: var(--primary, #5B4CF5);
+  color: var(--brand-primary, #5B4CF5);
   font-weight: 600;
   cursor: pointer;
   padding: 5px 0;
@@ -121,6 +163,16 @@
 
   .settings-option {
     gap: 10px;
+  }
+
+  .settings-theme-options {
+    padding-left: 0;
+  }
+
+  .settings-theme-button {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
   }
 
   .settings-install-button {

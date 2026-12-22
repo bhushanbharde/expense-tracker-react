@@ -1,12 +1,20 @@
 
 import { useState } from 'react';
-import { Smartphone, Download, Check, ChevronRight } from 'lucide-react';
+import {
+  Smartphone,
+  Download,
+  Check,
+  Sun,
+  Moon
+} from 'lucide-react';
 
 import './SettingsPage.css';
 
 function SettingsPage({
   installPrompt,
-  isAppInstalled
+  isAppInstalled,
+  theme,
+  onThemeChange
 }) {
   const [showInstructions, setShowInstructions] = useState(false);
   const [installing, setInstalling] = useState(false);
@@ -38,10 +46,54 @@ function SettingsPage({
     <div className="settings-page">
 
       <section className="settings-section">
+        <h3>Appearance</h3>
+
+        <div className="settings-card">
+          <div className="settings-option">
+            <div className="settings-option-icon">
+              <Sun size={21} />
+            </div>
+
+            <div className="settings-option-content">
+              <h4>Theme</h4>
+              <p>Choose how Expense Tracker looks on your device.</p>
+            </div>
+          </div>
+
+          <div className="settings-theme-options">
+            <button
+              type="button"
+              className={`settings-theme-button ${
+                theme === 'light' ? 'active' : ''
+              }`}
+              onClick={() => onThemeChange('light')}
+              aria-pressed={theme === 'light'}
+            >
+              <Sun size={17} />
+              Light
+              {theme === 'light' && <Check size={16} />}
+            </button>
+
+            <button
+              type="button"
+              className={`settings-theme-button ${
+                theme === 'dark' ? 'active' : ''
+              }`}
+              onClick={() => onThemeChange('dark')}
+              aria-pressed={theme === 'dark'}
+            >
+              <Moon size={17} />
+              Dark
+              {theme === 'dark' && <Check size={16} />}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="settings-section">
         <h3>Application</h3>
 
         <div className="settings-card">
-
           <div className="settings-option">
             <div className="settings-option-icon">
               <Smartphone size={21} />
@@ -88,7 +140,6 @@ function SettingsPage({
               </button>
             </div>
           )}
-
         </div>
       </section>
 
