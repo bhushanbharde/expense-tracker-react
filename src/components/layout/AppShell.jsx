@@ -4,6 +4,8 @@ import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import PageHeader from './PageHeader';
 import HomePage from '../../pages/HomePage';
+import ProfilePage from '../../pages/ProfilePage';
+import TransactionsPage from '../../pages/TransactionsPage';
 
 const pageDetails = {
   home: {
@@ -45,9 +47,10 @@ function AppShell() {
         />
 
         <section className="page-content">
-          {activePage === 'home' ? (
-            <HomePage />
-          ) : (
+          {activePage === 'home' && <HomePage />}
+          {activePage === 'transactions' && <TransactionsPage />}
+          {activePage === 'profile' && <ProfilePage />}
+          {!['home', 'transactions', 'profile'].includes(activePage) && (
             <div className="page-placeholder">
               This page will be built in a later step.
             </div>

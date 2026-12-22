@@ -1,0 +1,291 @@
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
+
+import {
+  loadExpenses,
+  loadBudget,
+  saveExpenses,
+  saveBudget
+} from '../services/expenseService';
+
+import {
+  loadCustomCategories,
+  saveCustomCategories,
+  cleanCustomList
+} from '../services/categoryService';
+
+const ExpenseDataContext = createContext(null);
+
+export function ExpenseDataProvider({ children }) {
+  const [expenses, setExpenses] = useState(loadExpenses);
+  const [budget, setBudget] = useState(loadBudget);
+  const [categories, setCategories] = useState(loadCustomCategories);
+
+  const dataRef = useRef({ expenses, budget, categories });
+  const changeListenerRef = useRef(null);
+  const pendingRemoteDataRef = useRef(null);
+
+  // Persist data and notify sync when local data changes.
+  useEffect(() => {
+    const currentData = { expenses, budget, categories };
+
+    dataRef.current = currentData;
+
+    saveExpenses(expenses);
+    saveBudget(budget);
+    saveCustomCategories(categories);
+
+    // Cloud updates must not be reported as local changes.
+    const pendingRemote = pendingRemoteDataRef.current;
+
+    if (
+      pendingRemote &&
+      pendingRemote.expenses === expenses &&
+      pendingRemote.budget === budget &&
+      pendingRemote.categories === categories
+    ) {
+      pendingRemoteDataRef.current = null;
+      return;
+    }
+
+    pendingRemoteDataRef.current = null;
+    changeListenerRef.current?.();
+  }, [expenses, budget, categories]);
+
+  // Apply data received from Firestore without triggering another sync.
+  function applyData(data) {
+    const nextExpenses = Array.isArray(data.expenses)
+      ? data.expenses
+      : [];
+
+    const nextBudget = Number(data.budget);
+    const safeBudget =
+      Number.isFinite(nextBudget) && nextBudget > 0
+        ? nextBudget
+        : 0;
+
+    const nextCategories = cleanCustomList(data.categories || []);
+
+    pendingRemoteDataRef.current = {
+      expenses: nextExpenses,
+      budget: safeBudget,
+      categories: nextCategories
+    };
+
+    setExpenses(nextExpenses);
+    setBudget(safeBudget);
+    setCategories(nextCategories);
+  }
+
+  // Adapter expected by the original createSync() engine.
+  const syncApp = useMemo(() => ({
+    getData() {
+      return {
+        expenses: dataRef.current.expenses,
+        budget: dataRef.current.budget,
+        categories: dataRef.current.categories
+      };
+    },
+
+    applyData,
+
+    onChange(callback) {
+      changeListenerRef.current = callback;
+    },
+
+    sanitizeCategories(list) {
+      return cleanCustomList(list || []);
+    }
+  }), []);
+
+  // Add a new expense.
+  function addExpense(data) {
+    const amount = Number(data.amount);
+    const category = String(data.category || '').trim();
+    const note = String(data.note || '').trim();
+    const date = String(data.date || '');
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error('Enter a valid expense amount.');
+    }
+
+    if (!category) {
+      throw new Error('Please select a category.');
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new Error('Please select a valid date.');
+    }
+
+    let id = Date.now();
+
+    setExpenses((current) => {
+      while (current.some((expense) => expense.id === id)) {
+        id += 1;
+      }
+
+      const newExpense = {
+        id,
+        amount,
+        category,
+        note,
+        date
+      };
+
+      return [...current, newExpense];
+    });
+
+    return true;
+  }
+
+  // Update an existing expense.
+  function updateExpense(id, data) {
+    const amount = Number(data.amount);
+    const category = String(data.category || '').trim();
+    const note = String(data.note || '').trim();
+    const date = String(data.date || '');
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error('Enter a valid expense amount.');
+    }
+
+    if (!category) {
+      throw new Error('Please select a category.');
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new Error('Please select a valid date.');
+    }
+
+    const exists = expenses.some(
+      (expense) => String(expense.id) === String(id)
+    );
+
+    if (!exists) {
+      throw new Error('This expense could not be found.');
+    }
+
+    setExpenses((current) =>
+      current.map((expense) =>
+        String(expense.id) === String(id)
+          ? {
+            ...expense,
+            amount,
+            category,
+            note,
+            date
+          }
+          : expense
+      )
+    );
+
+    return true;
+  }
+
+  // Delete an expense from the active list.
+  function deleteExpense(id) {
+    const expense = expenses.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (!expense) {
+      throw new Error('This expense could not be found.');
+    }
+
+    setExpenses((current) =>
+      current.filter(
+        (item) => String(item.id) !== String(id)
+      )
+    );
+
+    return { ...expense };
+  }
+
+  // Restore a previously deleted expense.
+  function undoDeleteExpense(expense) {
+    if (!expense || expense.id == null) {
+      throw new Error('Unable to restore this expense.');
+    }
+
+    const alreadyExists = expenses.some(
+      (item) => String(item.id) === String(expense.id)
+    );
+
+    if (alreadyExists) {
+      throw new Error('This expense already exists.');
+    }
+
+    setExpenses((current) => {
+      if (
+        current.some(
+          (item) => String(item.id) === String(expense.id)
+        )
+      ) {
+        return current;
+      }
+
+      return [...current, { ...expense }];
+    });
+
+    return true;
+  }
+
+  // Replace all local data (for example, during a backup restore).
+  function replaceData(data) {
+    pendingRemoteDataRef.current = null;
+
+    const nextExpenses = Array.isArray(data.expenses)
+      ? data.expenses
+      : [];
+
+    const nextBudget = Number(data.budget);
+    const safeBudget =
+      Number.isFinite(nextBudget) && nextBudget > 0
+        ? nextBudget
+        : 0;
+
+    setExpenses(nextExpenses);
+    setBudget(safeBudget);
+    setCategories(cleanCustomList(data.categories || []));
+  }
+
+  const value = {
+    expenses,
+    budget,
+    categories,
+    setExpenses,
+    setBudget,
+    setCategories,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    undoDeleteExpense,
+    replaceData,
+    syncApp
+  };
+
+  return (
+    <ExpenseDataContext.Provider value={value}>
+      {children}
+    </ExpenseDataContext.Provider>
+  );
+}
+
+export function useExpenseData() {
+  const context = useContext(ExpenseDataContext);
+
+  if (!context) {
+    throw new Error(
+      'useExpenseData must be used inside ExpenseDataProvider.'
+    );
+  }
+
+  return context;
+}

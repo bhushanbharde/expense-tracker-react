@@ -1,6 +1,7 @@
+
+
 import {
   ArrowDownRight,
-  ArrowUpRight,
   Plus,
   Wallet,
   ShoppingBag,
@@ -9,22 +10,36 @@ import {
   HeartPulse,
   Ellipsis,
   ChevronRight,
+  Trash2,
 } from 'lucide-react';
 
 import './HomePage.css';
 
-const categories = [
-  { name: 'Food & Dining', amount: 8500, percentage: 75, icon: Utensils },
-  { name: 'Shopping', amount: 6200, percentage: 55, icon: ShoppingBag },
-  { name: 'Transport', amount: 3800, percentage: 35, icon: Car },
-  { name: 'Healthcare', amount: 2400, percentage: 22, icon: HeartPulse },
-];
+import {
+  getDashboardItems,
+  toISO,
+} from '../services/expenseService';
 
-const transactions = [
-  { name: 'Grocery shopping', category: 'Food & Dining', date: 'Today', amount: 1250, icon: ShoppingBag },
-  { name: 'Cab ride', category: 'Transport', date: 'Yesterday', amount: 350, icon: Car },
-  { name: 'Restaurant', category: 'Food & Dining', date: 'Yesterday', amount: 850, icon: Utensils },
-];
+import { useExpenseData } from '../context/ExpenseDataContext';
+import ExpenseForm from '../components/expenses/ExpenseForm';
+import { useEffect, useRef, useState } from 'react';
+
+// ---------- Category Icons ----------
+
+const CATEGORY_ICONS = {
+  Food: Utensils,
+  Transport: Car,
+  Bills: Wallet,
+  Shopping: ShoppingBag,
+  Health: HeartPulse,
+  Other: Ellipsis,
+};
+
+function getCategoryIcon(name) {
+  return CATEGORY_ICONS[name] || Wallet;
+}
+
+// ---------- Formatting Helpers ----------
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
@@ -34,11 +49,172 @@ function formatCurrency(amount) {
   }).format(amount);
 }
 
+function formatDate(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+
+  const date = new Date(year, month - 1, day);
+  const today = toISO(new Date());
+
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+
+  const yesterday = toISO(yesterdayDate);
+
+  if (dateString === today) return 'Today';
+  if (dateString === yesterday) return 'Yesterday';
+
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+// ---------- Home Page ----------
+
 export default function HomePage() {
-  const totalSpent = 24500;
-  const monthlyBudget = 40000;
+
+  const [isExpenseFormOpen, setIsExpenseFormOpen] = useState(false);
+  const [selectedExpense, setSelectedExpense] = useState(null);
+  const [expenseToDelete, setExpenseToDelete] = useState(null);
+  const [deletedExpense, setDeletedExpense] = useState(null);
+  const undoTimerRef = useRef(null);
+
+  // Read shared application data
+  const {
+    expenses,
+    budget: monthlyBudget,
+    deleteExpense,
+    undoDeleteExpense,
+  } = useExpenseData();
+
+  function openAddExpense() {
+    setSelectedExpense(null);
+    setIsExpenseFormOpen(true);
+  }
+
+  function openEditExpense(id) {
+    const expense = expenses.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (!expense) return;
+
+    setSelectedExpense(expense);
+    setIsExpenseFormOpen(true);
+  }
+
+  function handleDeleteExpense() {
+    if (!expenseToDelete) return;
+
+    try {
+      const deleted = deleteExpense(expenseToDelete.id);
+
+      setDeletedExpense(deleted);
+      setExpenseToDelete(null);
+
+      // Reset any previous undo timer.
+      if (undoTimerRef.current) {
+        clearTimeout(undoTimerRef.current);
+      }
+
+      // Undo is available for 5 seconds.
+      undoTimerRef.current = setTimeout(() => {
+        setDeletedExpense(null);
+        undoTimerRef.current = null;
+      }, 5000);
+    } catch (error) {
+      console.error('Unable to delete expense:', error);
+    }
+  }
+
+  function handleUndoDelete() {
+    if (!deletedExpense) return;
+
+    try {
+      undoDeleteExpense(deletedExpense);
+
+      clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+      setDeletedExpense(null);
+    } catch (error) {
+      console.error('Unable to restore expense:', error);
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current) {
+        clearTimeout(undoTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Current month expenses
+  const monthlyExpenses = getDashboardItems(
+    expenses,
+    'month'
+  );
+
+  // Total monthly spending
+  const totalSpent = monthlyExpenses.reduce(
+    (total, expense) => total + expense.amount,
+    0
+  );
+
+  // Budget calculations
   const remaining = monthlyBudget - totalSpent;
-  const budgetPercentage = (totalSpent / monthlyBudget) * 100;
+
+  const budgetPercentage = monthlyBudget > 0
+    ? (totalSpent / monthlyBudget) * 100
+    : 0;
+
+  const progressPercentage = Math.min(
+    100,
+    Math.max(0, budgetPercentage)
+  );
+
+  // Current month label
+  const currentMonth = new Date().toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  // ---------- Category Breakdown ----------
+
+  const categoryTotals = {};
+
+  monthlyExpenses.forEach((expense) => {
+    categoryTotals[expense.category] =
+      (categoryTotals[expense.category] || 0) + expense.amount;
+  });
+
+  const categories = Object.entries(categoryTotals)
+    .map(([name, amount]) => ({
+      name,
+      amount,
+      percentage: totalSpent > 0
+        ? (amount / totalSpent) * 100
+        : 0,
+      icon: getCategoryIcon(name),
+    }))
+    .sort((a, b) => b.amount - a.amount);
+
+  // ---------- Recent Transactions ----------
+
+  const transactions = [...expenses]
+    .sort((a, b) => {
+      return b.date.localeCompare(a.date);
+    })
+    .slice(0, 3)
+    .map((expense) => ({
+      name: expense.note.trim() || expense.category,
+      category: expense.category,
+      date: formatDate(expense.date),
+      amount: expense.amount,
+      icon: getCategoryIcon(expense.category),
+      id: expense.id,
+    }));
 
   return (
     <div className="home-page">
@@ -51,9 +227,11 @@ export default function HomePage() {
         </div>
 
         <div className="home-month-label">
-          December 2026
+          {currentMonth}
         </div>
       </section>
+
+      {/* Monthly Spending */}
 
       <section className="home-summary-card">
         <div className="summary-card-top">
@@ -71,10 +249,12 @@ export default function HomePage() {
           <span className="comparison-icon">
             <ArrowDownRight size={16} />
           </span>
-          <span>12% less</span>
-          <span className="comparison-muted">than last month</span>
+          <span>{monthlyExpenses.length} transactions</span>
+          <span className="comparison-muted">this month</span>
         </div>
       </section>
+
+      {/* Monthly Budget */}
 
       <section className="home-budget-card">
         <div className="home-section-heading">
@@ -82,6 +262,7 @@ export default function HomePage() {
             <h3>Monthly budget</h3>
             <p>Keep track of your spending limit</p>
           </div>
+
           <button className="text-action" type="button">
             View details <ChevronRight size={16} />
           </button>
@@ -92,24 +273,40 @@ export default function HomePage() {
             <span className="budget-caption">Spent</span>
             <strong>{formatCurrency(totalSpent)}</strong>
           </div>
+
           <div className="budget-remaining">
             <span className="budget-caption">Remaining</span>
-            <strong>{formatCurrency(remaining)}</strong>
+            <strong>
+              {monthlyBudget > 0
+                ? formatCurrency(remaining)
+                : '—'}
+            </strong>
           </div>
         </div>
 
         <div className="budget-progress-track">
           <div
             className="budget-progress-fill"
-            style={{ width: `${budgetPercentage}%` }}
+            style={{ width: `${progressPercentage}%` }}
           />
         </div>
 
         <div className="budget-footer">
-          <span>{Math.round(budgetPercentage)}% used</span>
-          <span>Budget: {formatCurrency(monthlyBudget)}</span>
+          <span>
+            {monthlyBudget > 0
+              ? `${Math.round(budgetPercentage)}% used`
+              : 'No budget set'}
+          </span>
+
+          <span>
+            Budget: {monthlyBudget > 0
+              ? formatCurrency(monthlyBudget)
+              : 'Not set'}
+          </span>
         </div>
       </section>
+
+      {/* Spending by Category */}
 
       <section className="home-categories-section">
         <div className="home-section-heading">
@@ -117,39 +314,57 @@ export default function HomePage() {
             <h3>Spending by category</h3>
             <p>Where your money goes</p>
           </div>
-          <button className="icon-action" type="button" aria-label="More category options">
+
+          <button
+            className="icon-action"
+            type="button"
+            aria-label="More category options"
+          >
             <Ellipsis size={22} />
           </button>
         </div>
 
         <div className="home-category-list">
-          {categories.map((category) => {
-            const Icon = category.icon;
 
-            return (
-              <div className="home-category-item" key={category.name}>
-                <div className="category-icon">
-                  <Icon size={19} />
-                </div>
+          {categories.length > 0 ? (
+            categories.map((category) => {
+              const Icon = category.icon;
 
-                <div className="category-details">
-                  <div className="category-info">
-                    <strong>{category.name}</strong>
-                    <span>{formatCurrency(category.amount)}</span>
+              return (
+                <div
+                  className="home-category-item"
+                  key={category.name}
+                >
+                  <div className="category-icon">
+                    <Icon size={19} />
                   </div>
 
-                  <div className="category-progress-track">
-                    <div
-                      className="category-progress-fill"
-                      style={{ width: `${category.percentage}%` }}
-                    />
+                  <div className="category-details">
+                    <div className="category-info">
+                      <strong>{category.name}</strong>
+                      <span>{formatCurrency(category.amount)}</span>
+                    </div>
+
+                    <div className="category-progress-track">
+                      <div
+                        className="category-progress-fill"
+                        style={{
+                          width: `${category.percentage}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          ) : (
+            <p>No category spending recorded this month.</p>
+          )}
+
         </div>
       </section>
+
+      {/* Quick Actions */}
 
       <section className="home-quick-actions">
         <div className="home-section-heading">
@@ -160,22 +375,34 @@ export default function HomePage() {
         </div>
 
         <div className="quick-action-list">
-          <button type="button" className="quick-action-item">
-            <span className="quick-action-icon"><Plus size={20} /></span>
+          <button
+            type="button"
+            className="quick-action-item"
+            onClick={openAddExpense}
+          >
+            <span className="quick-action-icon">
+              <Plus size={20} />
+            </span>
             <span>Add expense</span>
           </button>
 
           <button type="button" className="quick-action-item">
-            <span className="quick-action-icon"><Wallet size={20} /></span>
+            <span className="quick-action-icon">
+              <Wallet size={20} />
+            </span>
             <span>Budgets</span>
           </button>
 
           <button type="button" className="quick-action-item">
-            <span className="quick-action-icon"><ShoppingBag size={20} /></span>
+            <span className="quick-action-icon">
+              <ShoppingBag size={20} />
+            </span>
             <span>Categories</span>
           </button>
         </div>
       </section>
+
+      {/* Recent Transactions */}
 
       <section className="home-recent-section">
         <div className="home-section-heading">
@@ -183,34 +410,113 @@ export default function HomePage() {
             <h3>Recent transactions</h3>
             <p>Your latest expenses</p>
           </div>
+
           <button className="text-action" type="button">
             See all <ChevronRight size={16} />
           </button>
         </div>
 
         <div className="home-transaction-list">
-          {transactions.map((transaction, index) => {
-            const Icon = transaction.icon;
 
-            return (
-              <div className="home-transaction-item" key={index}>
-                <div className="transaction-icon">
-                  <Icon size={19} />
+          {transactions.length > 0 ? (
+            transactions.map((transaction) => {
+              const Icon = transaction.icon;
+
+              return (
+                <div
+                  className="home-transaction-item"
+                  key={transaction.id}
+                >
+                  <div className="transaction-icon">
+                    <Icon size={19} />
+                  </div>
+
+                  <div className="transaction-details">
+                    <strong>{transaction.name}</strong>
+                    <span>
+                      {transaction.category} · {transaction.date}
+                    </span>
+                  </div>
+
+                  <strong className="transaction-amount">
+                    -{formatCurrency(transaction.amount)}
+                  </strong>
+
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => openEditExpense(transaction.id)}
+                    aria-label={`Edit ${transaction.name}`}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    className="text-action delete-action"
+                    onClick={() => setExpenseToDelete(transaction)}
+                    aria-label={`Delete ${transaction.name}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
                 </div>
+              );
+            })
+          ) : (
+            <p>No transactions yet. Add your first expense to get started.</p>
+          )}
 
-                <div className="transaction-details">
-                  <strong>{transaction.name}</strong>
-                  <span>{transaction.category} · {transaction.date}</span>
-                </div>
-
-                <strong className="transaction-amount">
-                  -{formatCurrency(transaction.amount)}
-                </strong>
-              </div>
-            );
-          })}
         </div>
       </section>
+
+      {expenseToDelete && (
+        <div className="expense-confirm-overlay">
+          <div className="expense-confirm-dialog">
+            <h3>Delete expense?</h3>
+
+            <p>
+              Are you sure you want to delete
+              {' '}{expenseToDelete.name}?
+            </p>
+
+            <div className="expense-confirm-actions">
+              <button
+                type="button"
+                onClick={() => setExpenseToDelete(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-confirm-button"
+                onClick={handleDeleteExpense}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deletedExpense && (
+        <div className="expense-undo-notice">
+          <span>Expense deleted</span>
+
+          <button type="button" onClick={handleUndoDelete}>
+            Undo
+          </button>
+        </div>
+      )}
+
+      <ExpenseForm
+        isOpen={isExpenseFormOpen}
+        onClose={() => {
+          setIsExpenseFormOpen(false);
+          setSelectedExpense(null);
+        }}
+        initialExpense={selectedExpense}
+      />
 
     </div>
   );

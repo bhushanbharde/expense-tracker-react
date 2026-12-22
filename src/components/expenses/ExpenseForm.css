@@ -1,0 +1,238 @@
+
+.expense-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 20, 50, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.expense-form-modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #E4E6F0);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(20, 20, 50, 0.18);
+  animation: expense-modal-in 180ms ease-out;
+}
+
+.expense-form-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid var(--border, #E4E6F0);
+}
+
+.expense-form-header h2 {
+  margin: 0;
+  color: var(--text-primary, #141432);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.expense-form-header p {
+  margin: 4px 0 0;
+  color: var(--text-secondary, #6B6F8A);
+  font-size: 13px;
+}
+
+.expense-form-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: var(--background, #F6F7FB);
+  color: var(--text-secondary, #6B6F8A);
+  cursor: pointer;
+}
+
+.expense-form-body {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.expense-form-field {
+  display: grid;
+  gap: 8px;
+}
+
+.expense-form-field label {
+  color: var(--text-primary, #141432);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.expense-form-field input,
+.expense-form-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--border, #E4E6F0);
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: var(--text-primary, #141432);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.expense-form-field input:focus,
+.expense-form-field select:focus {
+  border-color: var(--brand-primary, #5B4CF5);
+  box-shadow: 0 0 0 3px rgba(91, 76, 245, 0.12);
+}
+
+.expense-amount-input {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #E4E6F0);
+  border-radius: 10px;
+}
+
+.expense-amount-input:focus-within {
+  border-color: var(--brand-primary, #5B4CF5);
+  box-shadow: 0 0 0 3px rgba(91, 76, 245, 0.12);
+}
+
+.expense-amount-input span {
+  color: var(--text-secondary, #6B6F8A);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.expense-amount-input input {
+  min-height: 50px;
+  padding-left: 10px;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.expense-amount-input input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.expense-form-optional {
+  margin-left: 5px;
+  color: var(--text-secondary, #6B6F8A);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.expense-form-error {
+  margin: 0;
+  color: var(--danger, #EF4444);
+  font-size: 13px;
+}
+
+.expense-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 24px 24px;
+  border-top: 1px solid var(--border, #E4E6F0);
+}
+
+.expense-form-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.expense-form-cancel {
+  border: 1px solid var(--border, #E4E6F0);
+  background: #fff;
+  color: var(--text-primary, #141432);
+}
+
+.expense-form-submit {
+  border: 1px solid var(--brand-primary, #5B4CF5);
+  background: var(--brand-primary, #5B4CF5);
+  color: #fff;
+}
+
+.expense-form-submit:hover {
+  background: var(--brand-primary-dark, #3F31D6);
+}
+
+@keyframes expense-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .expense-form-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .expense-form-modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    animation: expense-sheet-in 220ms ease-out;
+  }
+
+  .expense-form-header {
+    padding: 22px 20px 18px;
+  }
+
+  .expense-form-body {
+    padding: 20px;
+  }
+
+  .expense-form-actions {
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .expense-form-actions button {
+    flex: 1;
+  }
+}
+
+@keyframes expense-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expense-form-modal {
+    animation: none;
+  }
+}
