@@ -207,8 +207,6 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: #EEECFF;
-  color: #5B4CF5;
 }
 
 .transaction-history-details {
@@ -325,8 +323,6 @@
   place-items: center;
   margin-bottom: 14px;
   border-radius: 22px;
-  background: #FFF3C4;
-  color: #D99B00;
 }
 
 .transaction-detail-hero h3 {
@@ -466,4 +462,16 @@
   color: #85889D;
   font-size: 12px;
   font-weight: 400;
+}
+
+.transaction-search-loader {
+  flex-shrink: 0;
+  color: #5B4CF5;
+  animation: transaction-search-spin 0.8s linear infinite;
+}
+
+@keyframes transaction-search-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

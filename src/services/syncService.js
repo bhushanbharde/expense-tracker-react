@@ -39,6 +39,9 @@ export function createSync(deps) {
     let loaded = { exp: false, set: false };
     let ready = false;
     let pushing = false;
+
+    // Prevent deletion detection until the initial Firestore snapshot is loaded.
+    let allowDeletionDetection = false;
     let pushTimer = null;
     let lastSynced = 0;
 
@@ -93,13 +96,15 @@ export function createSync(deps) {
             }
         });
 
-        Object.keys(state.meta).forEach(function (id) {
-            if (!seen.has(id)) {
-                state.tombs[id] = { at: stamp, synced: false };
-                stamped = true;
-                delete state.meta[id];
-            }
-        });
+        if (allowDeletionDetection) {
+            Object.keys(state.meta).forEach(function (id) {
+                if (!seen.has(id)) {
+                    state.tombs[id] = { at: stamp, synced: false };
+                    stamped = true;
+                    delete state.meta[id];
+                }
+            });
+        }
 
         const sSig = settingsSignature(data);
         if (!state.settings || state.settings.sig !== sSig) {
@@ -371,7 +376,10 @@ export function createSync(deps) {
         const uid = u.uid;
         const expCol = sdk.collection(sdk.db, 'users', uid, 'expenses');
         // Only documents changed since the last time we looked, so a normal start reads almost nothing
-        const q = sdk.query(expCol, sdk.where('syncedAt', '>', sdk.Timestamp.fromMillis(state.cursor)));
+
+        // Load the complete collection on initial connection.
+        // This ensures older expenses are not missed during reconciliation.
+        const q = expCol;
 
         unsubs.push(sdk.onSnapshot(q, function (snap) {
             if (!user || user.uid !== uid) return;
@@ -420,13 +428,12 @@ export function createSync(deps) {
             });
             applyRemoteExpenses(changes);
 
-            // console.log(
-            //     '[Expense Sync] Local expenses after applying snapshot:',
-            //     app.getData().expenses.length
-            // );
-            
             state.cursor = newest;
             saveState();
+
+            // Cloud data has now been reconciled with local data.
+            allowDeletionDetection = true;
+
             loaded.exp = true;
             maybeReady();
         }, handleError));
@@ -449,9 +456,15 @@ export function createSync(deps) {
         loaded = { exp: false, set: false };
 
         if (!user) {
+            allowDeletionDetection = true;
+            scan();
             emit('signed-out');
             return;
         }
+
+        // Do not detect deletions until the cloud snapshot arrives.
+        allowDeletionDetection = false;
+
         scan();
         if (state.uid !== user.uid) resetForNewUser(user.uid);
         emit('connecting');

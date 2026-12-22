@@ -47,7 +47,9 @@ function AppShell() {
         />
 
         <section className="page-content">
-          {activePage === 'home' && <HomePage />}
+          {activePage === 'home' && (
+            <HomePage onNavigate={setActivePage} />
+          )}
           {activePage === 'transactions' && <TransactionsPage />}
           {activePage === 'profile' && <ProfilePage />}
           {!['home', 'transactions', 'profile'].includes(activePage) && (

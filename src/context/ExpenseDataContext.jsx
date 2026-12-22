@@ -5,7 +5,8 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState
+  useState,
+  useCallback
 } from 'react';
 
 import {
@@ -42,7 +43,6 @@ export function ExpenseDataProvider({ children }) {
     saveBudget(budget);
     saveCustomCategories(categories);
 
-    // Cloud updates must not be reported as local changes.
     const pendingRemote = pendingRemoteDataRef.current;
 
     if (
@@ -59,8 +59,8 @@ export function ExpenseDataProvider({ children }) {
     changeListenerRef.current?.();
   }, [expenses, budget, categories]);
 
-  // Apply data received from Firestore without triggering another sync.
-  function applyData(data) {
+  // Apply data received from Firestore.
+  const applyData = useCallback((data) => {
     const nextExpenses = Array.isArray(data.expenses)
       ? data.expenses
       : [];
@@ -73,16 +73,21 @@ export function ExpenseDataProvider({ children }) {
 
     const nextCategories = cleanCustomList(data.categories || []);
 
-    pendingRemoteDataRef.current = {
+    const nextData = {
       expenses: nextExpenses,
       budget: safeBudget,
       categories: nextCategories
     };
 
+    // Update immediately so the sync engine sees the latest data.
+    dataRef.current = nextData;
+
+    pendingRemoteDataRef.current = nextData;
+
     setExpenses(nextExpenses);
     setBudget(safeBudget);
     setCategories(nextCategories);
-  }
+  }, []);
 
   // Adapter expected by the original createSync() engine.
   const syncApp = useMemo(() => ({
@@ -103,10 +108,10 @@ export function ExpenseDataProvider({ children }) {
     sanitizeCategories(list) {
       return cleanCustomList(list || []);
     }
-  }), []);
+  }), [applyData]);
 
   // Add a new expense.
-  function addExpense(data) {
+  const addExpense = useCallback((data) => {
     const amount = Number(data.amount);
     const category = String(data.category || '').trim();
     const note = String(data.note || '').trim();
@@ -131,22 +136,17 @@ export function ExpenseDataProvider({ children }) {
         id += 1;
       }
 
-      const newExpense = {
-        id,
-        amount,
-        category,
-        note,
-        date
-      };
-
-      return [...current, newExpense];
+      return [
+        ...current,
+        { id, amount, category, note, date }
+      ];
     });
 
     return true;
-  }
+  }, []);
 
   // Update an existing expense.
-  function updateExpense(id, data) {
+  const updateExpense = useCallback((id, data) => {
     const amount = Number(data.amount);
     const category = String(data.category || '').trim();
     const note = String(data.note || '').trim();
@@ -175,22 +175,16 @@ export function ExpenseDataProvider({ children }) {
     setExpenses((current) =>
       current.map((expense) =>
         String(expense.id) === String(id)
-          ? {
-            ...expense,
-            amount,
-            category,
-            note,
-            date
-          }
+          ? { ...expense, amount, category, note, date }
           : expense
       )
     );
 
     return true;
-  }
+  }, [expenses]);
 
-  // Delete an expense from the active list.
-  function deleteExpense(id) {
+  // Delete an expense.
+  const deleteExpense = useCallback((id) => {
     const expense = expenses.find(
       (item) => String(item.id) === String(id)
     );
@@ -206,10 +200,10 @@ export function ExpenseDataProvider({ children }) {
     );
 
     return { ...expense };
-  }
+  }, [expenses]);
 
-  // Restore a previously deleted expense.
-  function undoDeleteExpense(expense) {
+  // Restore a deleted expense.
+  const undoDeleteExpense = useCallback((expense) => {
     if (!expense || expense.id == null) {
       throw new Error('Unable to restore this expense.');
     }
@@ -235,10 +229,10 @@ export function ExpenseDataProvider({ children }) {
     });
 
     return true;
-  }
+  }, [expenses]);
 
-  // Replace all local data (for example, during a backup restore).
-  function replaceData(data) {
+  // Replace all local data.
+  const replaceData = useCallback((data) => {
     pendingRemoteDataRef.current = null;
 
     const nextExpenses = Array.isArray(data.expenses)
@@ -254,9 +248,10 @@ export function ExpenseDataProvider({ children }) {
     setExpenses(nextExpenses);
     setBudget(safeBudget);
     setCategories(cleanCustomList(data.categories || []));
-  }
+  }, []);
 
-  const value = {
+  // Memoize the provider value.
+  const value = useMemo(() => ({
     expenses,
     budget,
     categories,
@@ -269,7 +264,17 @@ export function ExpenseDataProvider({ children }) {
     undoDeleteExpense,
     replaceData,
     syncApp
-  };
+  }), [
+    expenses,
+    budget,
+    categories,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    undoDeleteExpense,
+    replaceData,
+    syncApp
+  ]);
 
   return (
     <ExpenseDataContext.Provider value={value}>

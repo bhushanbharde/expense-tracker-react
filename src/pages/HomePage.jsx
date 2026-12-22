@@ -22,7 +22,7 @@ import {
 
 import { useExpenseData } from '../context/ExpenseDataContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // ---------- Category Icons ----------
 
@@ -72,7 +72,7 @@ function formatDate(dateString) {
 
 // ---------- Home Page ----------
 
-export default function HomePage() {
+export default function HomePage({ onNavigate }) {
 
   const [isExpenseFormOpen, setIsExpenseFormOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState(null);
@@ -151,15 +151,18 @@ export default function HomePage() {
   }, []);
 
   // Current month expenses
-  const monthlyExpenses = getDashboardItems(
-    expenses,
-    'month'
+  const monthlyExpenses = useMemo(
+    () => getDashboardItems(expenses, 'month'),
+    [expenses]
   );
 
   // Total monthly spending
-  const totalSpent = monthlyExpenses.reduce(
-    (total, expense) => total + expense.amount,
-    0
+  const totalSpent = useMemo(
+    () => monthlyExpenses.reduce(
+      (total, expense) => total + expense.amount,
+      0
+    ),
+    [monthlyExpenses]
   );
 
   // Budget calculations
@@ -182,39 +185,41 @@ export default function HomePage() {
 
   // ---------- Category Breakdown ----------
 
-  const categoryTotals = {};
+  const categories = useMemo(() => {
+    const categoryTotals = {};
 
-  monthlyExpenses.forEach((expense) => {
-    categoryTotals[expense.category] =
-      (categoryTotals[expense.category] || 0) + expense.amount;
-  });
+    monthlyExpenses.forEach((expense) => {
+      categoryTotals[expense.category] =
+        (categoryTotals[expense.category] || 0) + expense.amount;
+    });
 
-  const categories = Object.entries(categoryTotals)
-    .map(([name, amount]) => ({
-      name,
-      amount,
-      percentage: totalSpent > 0
-        ? (amount / totalSpent) * 100
-        : 0,
-      icon: getCategoryIcon(name),
-    }))
-    .sort((a, b) => b.amount - a.amount);
+    return Object.entries(categoryTotals)
+      .map(([name, amount]) => ({
+        name,
+        amount,
+        percentage: totalSpent > 0
+          ? (amount / totalSpent) * 100
+          : 0,
+        icon: getCategoryIcon(name),
+      }))
+      .sort((a, b) => b.amount - a.amount);
+  }, [monthlyExpenses, totalSpent]);
 
   // ---------- Recent Transactions ----------
 
-  const transactions = [...expenses]
-    .sort((a, b) => {
-      return b.date.localeCompare(a.date);
-    })
-    .slice(0, 3)
-    .map((expense) => ({
-      name: expense.note.trim() || expense.category,
-      category: expense.category,
-      date: formatDate(expense.date),
-      amount: expense.amount,
-      icon: getCategoryIcon(expense.category),
-      id: expense.id,
-    }));
+  const transactions = useMemo(() => {
+    return [...expenses]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 3)
+      .map((expense) => ({
+        name: expense.note.trim() || expense.category,
+        category: expense.category,
+        date: formatDate(expense.date),
+        amount: expense.amount,
+        icon: getCategoryIcon(expense.category),
+        id: expense.id,
+      }));
+  }, [expenses]);
 
   return (
     <div className="home-page">
@@ -411,7 +416,11 @@ export default function HomePage() {
             <p>Your latest expenses</p>
           </div>
 
-          <button className="text-action" type="button">
+          <button
+            className="text-action"
+            type="button"
+            onClick={() => onNavigate('transactions')}
+          >
             See all <ChevronRight size={16} />
           </button>
         </div>

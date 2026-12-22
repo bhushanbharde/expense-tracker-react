@@ -4,8 +4,7 @@ import {
   ChartNoAxesCombined,
   UserRound,
   Wallet,
-  Tags,
-  Settings
+  // Settings
 } from 'lucide-react';
 
 const navigationItems = [

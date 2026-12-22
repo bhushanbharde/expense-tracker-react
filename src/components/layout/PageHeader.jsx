@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 function PageHeader({ title, subtitle }) {
   return (
@@ -14,10 +14,11 @@ function PageHeader({ title, subtitle }) {
       </div>
 
       <button
+        type="button"
         className="header-icon-button"
-        aria-label="Notifications"
+        aria-label="Filters"
       >
-        <Bell size={20} />
+        <SlidersHorizontal size={20} />
       </button>
     </header>
   );

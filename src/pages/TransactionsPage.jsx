@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   ChevronRight,
   ReceiptText,
+  LoaderCircle,
   X
 } from 'lucide-react';
 
@@ -27,6 +28,37 @@ const CATEGORY_ICONS = {
   Health: HeartPulse,
   Other: Ellipsis
 };
+
+const CATEGORY_COLORS = {
+  Food: {
+    color: '#EA8A16',
+    background: '#feeccf'
+  },
+  Transport: {
+    color: '#3985E8',
+    background: '#d3e3fd'
+  },
+  Bills: {
+    color: '#8B5CF6',
+    background: '#e8dffd'
+  },
+  Shopping: {
+    color: '#E65A9E',
+    background: '#ffdfef'
+  },
+  Health: {
+    color: '#16A36A',
+    background: '#daffee'
+  },
+  Other: {
+    color: '#777B92',
+    background: '#F0F1F5'
+  }
+};
+
+function getCategoryColor(category) {
+  return CATEGORY_COLORS[category] || CATEGORY_COLORS.Other;
+}
 
 function getCategoryIcon(category) {
   return CATEGORY_ICONS[category] || Wallet;
@@ -71,31 +103,43 @@ export default function TransactionsPage() {
   const [selectedExpense, setSelectedExpense] = useState(null);
   const [visibleCount, setVisibleCount] = useState(50);
   const deferredSearch = useDeferredValue(search);
+  const isSearching = search !== deferredSearch;
   const PAGE_SIZE = 50;
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [deferredSearch]);
 
-  const filteredExpenses = useMemo(() => {
-    const query = deferredSearch.trim().toLowerCase();
 
-    return [...expenses]
-      .filter((expense) => {
-        if (!query) return true;
-
-        return (
-          expense.note.toLowerCase().includes(query) ||
-          expense.category.toLowerCase().includes(query)
-        );
-      })
+  // Prepare searchable data and sort only when expenses change.
+  const searchableExpenses = useMemo(() => {
+    return expenses
+      .map((expense) => ({
+        expense,
+        searchText: `${expense.note ?? ''} ${expense.category ?? ''}`
+          .toLowerCase()
+      }))
       .sort((a, b) => {
-        const dateComparison = b.date.localeCompare(a.date);
+        const dateComparison = b.expense.date.localeCompare(
+          a.expense.date
+        );
 
         if (dateComparison !== 0) return dateComparison;
 
-        return Number(b.id) - Number(a.id);
+        return Number(b.expense.id) - Number(a.expense.id);
       });
-  }, [expenses, deferredSearch]);
+  }, [expenses]);
+
+  // Filter the already-sorted data when search changes.
+  const filteredExpenses = useMemo(() => {
+    const query = deferredSearch.trim().toLowerCase();
+
+    return searchableExpenses
+      .filter(({ searchText }) =>
+        !query || searchText.includes(query)
+      )
+      .map(({ expense }) => expense);
+  }, [searchableExpenses, deferredSearch]);
+
 
   const visibleExpenses = filteredExpenses.slice(0, visibleCount);
 
@@ -140,7 +184,13 @@ export default function TransactionsPage() {
         </div>
 
         <div className="transaction-detail-hero">
-          <div className="transaction-detail-icon">
+          <div
+            className="transaction-detail-icon"
+            style={{
+              color: getCategoryColor(selectedExpense.category).color,
+              backgroundColor: getCategoryColor(selectedExpense.category).background
+            }}
+          >
             <Icon size={30} />
           </div>
 
@@ -200,7 +250,14 @@ export default function TransactionsPage() {
       {/* Search */}
 
       <div className="transaction-search">
-        <Search size={20} />
+        {isSearching ? (
+          <LoaderCircle
+            size={20}
+            className="transaction-search-loader"
+          />
+        ) : (
+          <Search size={20} />
+        )}
 
         <input
           type="text"
@@ -284,7 +341,13 @@ export default function TransactionsPage() {
                       key={expense.id}
                       onClick={() => setSelectedExpense(expense)}
                     >
-                      <div className="transaction-history-icon">
+                      <div
+                        className="transaction-history-icon"
+                        style={{
+                          color: getCategoryColor(expense.category).color,
+                          backgroundColor: getCategoryColor(expense.category).background
+                        }}
+                      >
                         <Icon size={20} />
                       </div>
 
