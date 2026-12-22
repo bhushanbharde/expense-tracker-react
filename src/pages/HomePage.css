@@ -325,6 +325,39 @@
   white-space: nowrap;
 }
 
+/* ========================================
+   MOBILE TOUCH FEEDBACK
+======================================== */
+
+.quick-action-item,
+.text-action,
+.icon-action {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease,
+    background-color 120ms ease;
+}
+
+.quick-action-item:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.text-action:active,
+.icon-action:active {
+  opacity: 0.65;
+  transform: scale(0.96);
+}
+
+.quick-action-item:focus-visible,
+.text-action:focus-visible,
+.icon-action:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+
 @media (max-width: 600px) {
   .home-page {
     gap: 16px;

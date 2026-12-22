@@ -23,6 +23,7 @@ import {
 import { useExpenseData } from '../context/ExpenseDataContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // ---------- Category Icons ----------
 
@@ -528,35 +529,42 @@ export default function HomePage({ onNavigate }) {
         </div>
       </section>
 
-      {expenseToDelete && (
-        <div className="expense-confirm-overlay">
-          <div className="expense-confirm-dialog">
-            <h3>Delete expense?</h3>
+      {expenseToDelete &&
+        createPortal(
+          <div className="expense-confirm-overlay">
+            <div
+              className="expense-confirm-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-expense-title"
+            >
+              <h3 id="delete-expense-title">Delete expense?</h3>
 
-            <p>
-              Are you sure you want to delete
-              {' '}{expenseToDelete.name}?
-            </p>
+              <p>
+                Are you sure you want to delete
+                {' '}{expenseToDelete.name}?
+              </p>
 
-            <div className="expense-confirm-actions">
-              <button
-                type="button"
-                onClick={() => setExpenseToDelete(null)}
-              >
-                Cancel
-              </button>
+              <div className="expense-confirm-actions">
+                <button
+                  type="button"
+                  onClick={() => setExpenseToDelete(null)}
+                >
+                  Cancel
+                </button>
 
-              <button
-                type="button"
-                className="delete-confirm-button"
-                onClick={handleDeleteExpense}
-              >
-                Delete
-              </button>
+                <button
+                  type="button"
+                  className="delete-confirm-button"
+                  onClick={handleDeleteExpense}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {deletedExpense && (
         <div className="expense-undo-notice">

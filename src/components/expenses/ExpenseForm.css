@@ -18,7 +18,7 @@
   background: var(--bg-surface, #fff);
   border: 1px solid var(--border-default, #E4E6F0);
   border-radius: 20px;
-  box-shadow: 0 0 0 3px color-mix(in srgb,
+  box-shadow: 0 8px 28px color-mix(in srgb,
       var(--brand-primary) 16%,
       transparent);
   animation: expense-modal-in 180ms ease-out;
@@ -47,8 +47,26 @@
 }
 
 .expense-form-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
   background: var(--bg-page);
   color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.expense-form-close:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand-primary) 25%, transparent);
+  outline-offset: 2px;
+}
+
+.expense-form-close:active {
+  transform: scale(0.95);
 }
 
 .expense-form-body {
@@ -170,8 +188,45 @@
   color: #fff;
 }
 
-.expense-form-submit:hover {
-  background: var(--brand-primary-dark, #3F31D6);
+/* ========================================
+   MOBILE TOUCH INTERACTIONS
+======================================== */
+
+.expense-form-close,
+.expense-form-actions button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease,
+    background-color 120ms ease;
+}
+
+/* Close button */
+
+.expense-form-close:active {
+  transform: scale(0.92);
+  opacity: 0.7;
+}
+
+/* Cancel and submit buttons */
+
+.expense-form-cancel:active {
+  transform: scale(0.97);
+  opacity: 0.8;
+}
+
+.expense-form-submit:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+/* Accessible focus states */
+
+.expense-form-close:focus-visible,
+.expense-form-actions button:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
 }
 
 @keyframes expense-modal-in {

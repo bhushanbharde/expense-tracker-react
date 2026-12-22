@@ -19,6 +19,8 @@
   width: 100%;
   max-width: 1200px;
   margin: 28px auto 0;
+  animation: page-enter 300ms ease-out both;
+  will-change: opacity, transform;
 }
 
 /* ========================================

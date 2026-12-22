@@ -1,4 +1,3 @@
-
 import {
   House,
   ArrowLeftRight,
@@ -17,20 +16,27 @@ const navigationItems = [
 
 function BottomNav({ activePage, onNavigate }) {
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav" aria-label="Main navigation">
       {navigationItems.map((item) => {
         const Icon = item.icon;
+        const isActive = activePage === item.id;
 
         return (
           <button
             key={item.id}
-            className={`bottom-nav-item ${
-              activePage === item.id ? 'active' : ''
-            }`}
+            type="button"
+            className={`bottom-nav-item ${isActive ? 'active' : ''}`}
             onClick={() => onNavigate(item.id)}
+            aria-current={isActive ? 'page' : undefined}
+            aria-label={item.label}
           >
-            <Icon size={22} strokeWidth={1.8} />
-            <span>{item.label}</span>
+            <span className="bottom-nav-icon">
+              <Icon size={22} strokeWidth={isActive ? 2.2 : 1.8} />
+            </span>
+
+            <span className="bottom-nav-label">
+              {item.label}
+            </span>
           </button>
         );
       })}

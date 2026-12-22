@@ -445,6 +445,90 @@
   }
 }
 
+/* ========================================
+   MOBILE TOUCH FEEDBACK
+======================================== */
+
+/* Remove default mobile tap highlight */
+
+.transaction-search button,
+.transaction-filters button,
+.transaction-history-item,
+.transaction-back-button,
+.transaction-detail-actions button,
+.transaction-load-more {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Filter chips */
+
+.transaction-filters button {
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease,
+    background-color 120ms ease;
+}
+
+.transaction-filters button:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
+/* Transaction rows */
+
+.transaction-history-item {
+  transition:
+    background-color 120ms ease,
+    opacity 120ms ease;
+}
+
+.transaction-history-item:active {
+  background: var(--brand-primary-soft);
+}
+
+/* Icon buttons */
+
+.transaction-search button,
+.transaction-back-button {
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.transaction-search button:active,
+.transaction-back-button:active {
+  transform: scale(0.92);
+  opacity: 0.7;
+}
+
+/* Primary and secondary actions */
+
+.transaction-detail-actions button,
+.transaction-load-more {
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.transaction-detail-actions button:active,
+.transaction-load-more:active {
+  transform: scale(0.98);
+  opacity: 0.85;
+}
+
+/* Accessible focus states */
+
+.transaction-filters button:focus-visible,
+.transaction-history-item:focus-visible,
+.transaction-search button:focus-visible,
+.transaction-back-button:focus-visible,
+.transaction-detail-actions button:focus-visible,
+.transaction-load-more:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 600px) {

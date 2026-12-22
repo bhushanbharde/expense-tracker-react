@@ -123,7 +123,7 @@ function AppShell() {
           subtitle={currentPage.subtitle}
         />
 
-        <section className="page-content">
+        <section key={activePage} className="page-content">
 
           {activePage === 'home' && (
             <HomePage onNavigate={setActivePage} />
