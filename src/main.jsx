@@ -17,6 +17,31 @@ import { SyncProvider } from './context/SyncContext';
 
 import App from './App.jsx';
 
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((registration) => {
+          console.log(
+            '[PWA] Service worker registered:',
+            registration.scope
+          );
+        })
+        .catch((error) => {
+          console.error(
+            '[PWA] Service worker registration failed:',
+            error
+          );
+        });
+    });
+  }
+}
+
+registerServiceWorker();
+
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>

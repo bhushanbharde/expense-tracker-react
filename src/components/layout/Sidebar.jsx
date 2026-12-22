@@ -1,17 +1,19 @@
+
 import {
   House,
   ArrowLeftRight,
   ChartNoAxesCombined,
   UserRound,
   Wallet,
-  // Settings
+  Settings
 } from 'lucide-react';
 
 const navigationItems = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'transactions', label: 'Transactions', icon: ArrowLeftRight },
   { id: 'insights', label: 'Insights', icon: ChartNoAxesCombined },
-  { id: 'profile', label: 'Profile', icon: UserRound }
+  { id: 'profile', label: 'Profile', icon: UserRound },
+  { id: 'settings', label: 'Settings', icon: Settings }
 ];
 
 function Sidebar({ activePage, onNavigate }) {

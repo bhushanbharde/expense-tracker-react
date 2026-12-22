@@ -1,0 +1,130 @@
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.settings-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+
+.settings-card {
+  background: var(--surface, #FFFFFF);
+  border-radius: 20px;
+  padding: 12px 18px;
+  border: 1px solid var(--border, #E4E6F0);
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+}
+
+.settings-option-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: var(--primary-soft, #EEECFF);
+  color: var(--primary, #5B4CF5);
+}
+
+.settings-option-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-option-content h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary, #141432);
+  margin: 0 0 5px;
+}
+
+.settings-option-content p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary, #6B6F8A);
+  margin: 0;
+}
+
+.settings-install-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary, #5B4CF5);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.settings-install-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-installed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--success, #16A34A);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.settings-install-note {
+  border-top: 1px solid var(--border, #E4E6F0);
+  padding: 14px 0 4px;
+  margin-top: 10px;
+}
+
+.settings-install-note strong {
+  font-size: 14px;
+  color: var(--text-primary, #141432);
+}
+
+.settings-install-note p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary, #6B6F8A);
+}
+
+.settings-install-note button {
+  border: none;
+  background: transparent;
+  color: var(--primary, #5B4CF5);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 5px 0;
+}
+
+@media (max-width: 480px) {
+  .settings-card {
+    padding: 10px 13px;
+  }
+
+  .settings-option {
+    gap: 10px;
+  }
+
+  .settings-install-button {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
