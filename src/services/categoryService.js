@@ -9,16 +9,17 @@ import {
 // ---------- Category Configuration ----------
 
 export const BUILT_IN = [
-  { name: 'Food', color: 'amber' },
-  { name: 'Transport', color: 'blue' },
-  { name: 'Bills', color: 'violet' },
-  { name: 'Shopping', color: 'pink' },
-  { name: 'Health', color: 'green' }
+  { name: 'Food', color: 'amber', icon: 'utensils' },
+  { name: 'Transport', color: 'blue', icon: 'car' },
+  { name: 'Bills', color: 'violet', icon: 'wallet' },
+  { name: 'Shopping', color: 'pink', icon: 'shopping-bag' },
+  { name: 'Health', color: 'green', icon: 'heart-pulse' }
 ];
 
 export const OTHER = {
   name: 'Other',
-  color: 'gray'
+  color: 'gray',
+  icon: 'ellipsis'
 };
 
 export const COLORS = [
@@ -33,6 +34,61 @@ export const COLORS = [
   'indigo',
   'gray'
 ];
+
+// ---------- Category Color Styles ----------
+
+export const CATEGORY_COLOR_STYLES = {
+  amber: {
+    color: '#EA8A16',
+    background: '#feeccf'
+  },
+  blue: {
+    color: '#3985E8',
+    background: '#d3e3fd'
+  },
+  violet: {
+    color: '#8B5CF6',
+    background: '#e8dffd'
+  },
+  pink: {
+    color: '#E65A9E',
+    background: '#ffdfef'
+  },
+  green: {
+    color: '#16A36A',
+    background: '#daffee'
+  },
+  teal: {
+    color: '#0D9488',
+    background: '#CCFBF1'
+  },
+  orange: {
+    color: '#EA580C',
+    background: '#FFEDD5'
+  },
+  red: {
+    color: '#EF4444',
+    background: '#FEE2E2'
+  },
+  indigo: {
+    color: '#6366F1',
+    background: '#E0E7FF'
+  },
+  gray: {
+    color: '#777B92',
+    background: '#F0F1F5'
+  }
+};
+
+export function getCategoryColorStyle(
+  name,
+  customCategories = []
+) {
+  const colorName = getCategoryColor(name, customCategories);
+
+  return CATEGORY_COLOR_STYLES[colorName] ||
+    CATEGORY_COLOR_STYLES.gray;
+}
 
 // Supported Lucide icon names for custom categories
 export const CATEGORY_ICONS = [

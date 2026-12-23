@@ -207,8 +207,10 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: var(--category-background, var(--brand-primary-soft));
-  color: var(--category-color, var(--brand-primary));
+  /* background: var(--category-background, var(--brand-primary-soft));
+  color: var(--category-color, var(--brand-primary)); */
+  color: var(--category-color);
+  background: var(--category-background);
 }
 
 .transaction-history-details {

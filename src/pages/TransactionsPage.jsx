@@ -20,55 +20,24 @@ import './TransactionsPage.css';
 import { toISO } from '../services/expenseService';
 import { useExpenseData } from '../context/ExpenseDataContext';
 
-const CATEGORY_ICONS = {
-  Food: Utensils,
-  Transport: Car,
-  Bills: Wallet,
-  Shopping: ShoppingBag,
-  Health: HeartPulse,
-  Other: Ellipsis
-};
+import * as LucideIcons from 'lucide-react';
+import {
+  getCategoryColorStyle,
+  getCategoryIcon as getCategoryIconName
+} from '../services/categoryService';
 
-const CATEGORY_COLORS = {
-  Food: {
-    color: '#EA8A16',
-    background: '#feeccf'
-  },
-  Transport: {
-    color: '#3985E8',
-    background: '#d3e3fd'
-  },
-  Bills: {
-    color: '#8B5CF6',
-    background: '#e8dffd'
-  },
-  Shopping: {
-    color: '#E65A9E',
-    background: '#ffdfef'
-  },
-  Health: {
-    color: '#16A36A',
-    background: '#daffee'
-  },
-  Other: {
-    color: '#777B92',
-    background: '#F0F1F5'
-  }
-};
+function getDynamicCategoryIcon(categoryName, customCategories) {
+  const iconName = getCategoryIconName(
+    categoryName,
+    customCategories
+  );
 
-function getCategoryColor(category) {
-  const aliases = {
-    'Food & Dining': 'Food',
-    Healthcare: 'Health'
-  };
+  const componentName = iconName
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
 
-  const normalizedCategory = aliases[category] || category;
-
-  return CATEGORY_COLORS[normalizedCategory] || CATEGORY_COLORS.Other;
-}
-
-function getCategoryIcon(category) {
-  return CATEGORY_ICONS[category] || Wallet;
+  return LucideIcons[componentName] || LucideIcons.Tag;
 }
 
 function formatCurrency(amount) {
@@ -103,7 +72,10 @@ function getDateLabel(dateString) {
 }
 
 export default function TransactionsPage() {
-  const { expenses } = useExpenseData();
+  const {
+    expenses,
+    categories: customCategories
+  } = useExpenseData();
 
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
@@ -147,7 +119,6 @@ export default function TransactionsPage() {
       .map(({ expense }) => expense);
   }, [searchableExpenses, deferredSearch]);
 
-
   const visibleExpenses = filteredExpenses.slice(0, visibleCount);
 
   const groupedExpenses = useMemo(() => {
@@ -169,9 +140,16 @@ export default function TransactionsPage() {
     0
   );
 
-
   if (selectedExpense) {
-    const Icon = getCategoryIcon(selectedExpense.category);
+    const Icon = getDynamicCategoryIcon(
+      selectedExpense.category,
+      customCategories
+    );
+
+    const categoryStyle = getCategoryColorStyle(
+      selectedExpense.category,
+      customCategories
+    );
 
     return (
       <div className="transactions-page">
@@ -194,8 +172,8 @@ export default function TransactionsPage() {
           <div
             className="transaction-detail-icon"
             style={{
-              '--category-color': getCategoryColor(selectedExpense.category).color,
-              '--category-background': getCategoryColor(selectedExpense.category).background
+              '--category-color': categoryStyle.color,
+              '--category-background': categoryStyle.background
             }}
           >
             <Icon size={30} />
@@ -339,7 +317,15 @@ export default function TransactionsPage() {
 
               <div className="transaction-group-card">
                 {items.map((expense) => {
-                  const Icon = getCategoryIcon(expense.category);
+                  const Icon = getDynamicCategoryIcon(
+                    expense.category,
+                    customCategories
+                  );
+
+                  const categoryStyle = getCategoryColorStyle(
+                    expense.category,
+                    customCategories
+                  );
 
                   return (
                     <button
@@ -351,8 +337,8 @@ export default function TransactionsPage() {
                       <div
                         className="transaction-history-icon"
                         style={{
-                          '--category-color': getCategoryColor(expense.category).color,
-                          '--category-background': getCategoryColor(expense.category).background
+                          '--category-color': categoryStyle.color,
+                          '--category-background': categoryStyle.background
                         }}
                       >
                         <Icon size={20} />

@@ -9,6 +9,7 @@ import { useExpenseData } from '../context/ExpenseDataContext';
 import { useSync } from '../context/SyncContext';
 
 import { useRef, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 
 import {
   LogIn,
@@ -1247,186 +1248,190 @@ function ProfilePage() {
           ADD / EDIT CATEGORY MODAL
       ========================================== */}
 
-      {categoryModalOpen && activeSection === 'categories' && (
-        <div className="profile-modal-overlay">
+      {categoryModalOpen && activeSection === 'categories' &&
+        createPortal(
+          <div className="profile-modal-overlay">
 
-          <form
-            className="profile-budget-modal category-modal"
-            onSubmit={handleCategorySave}
-          >
+            <form
+              className="profile-budget-modal category-modal"
+              onSubmit={handleCategorySave}
+            >
 
-            <div className="profile-modal-heading">
-              <div>
-                <h3>
-                  {editingCategory
-                    ? 'Edit Category'
-                    : 'Add Category'}
-                </h3>
+              <div className="profile-modal-heading">
+                <div>
+                  <h3>
+                    {editingCategory
+                      ? 'Edit Category'
+                      : 'Add Category'}
+                  </h3>
 
-                <p>
-                  Choose a name, color and icon for your category.
-                </p>
+                  <p>
+                    Choose a name, color and icon for your category.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="profile-modal-close"
+                  onClick={() => setCategoryModalOpen(false)}
+                  aria-label="Close"
+                >
+                  <X size={20} />
+                </button>
               </div>
 
-              <button
-                type="button"
-                className="profile-modal-close"
-                onClick={() => setCategoryModalOpen(false)}
-                aria-label="Close"
-              >
-                <X size={20} />
-              </button>
-            </div>
+              <label htmlFor="category-name">
+                Category Name
+              </label>
 
-            <label htmlFor="category-name">
-              Category Name
-            </label>
+              <input
+                id="category-name"
+                type="text"
+                maxLength={MAX_NAME}
+                value={categoryName}
+                onChange={(event) => {
+                  setCategoryName(event.target.value);
+                  setCategoryError('');
+                }}
+                placeholder="e.g. Entertainment"
+                autoFocus
+              />
 
-            <input
-              id="category-name"
-              type="text"
-              maxLength={MAX_NAME}
-              value={categoryName}
-              onChange={(event) => {
-                setCategoryName(event.target.value);
-                setCategoryError('');
-              }}
-              placeholder="e.g. Entertainment"
-              autoFocus
-            />
+              <span className="category-character-count">
+                {categoryName.length}/{MAX_NAME} characters
+              </span>
 
-            <span className="category-character-count">
-              {categoryName.length}/{MAX_NAME} characters
-            </span>
+              <label>Choose Color</label>
 
-            <label>Choose Color</label>
+              <div className="category-color-picker">
+                {COLORS.map((color) => {
+                  const colorStyle =
+                    CUSTOM_CATEGORY_COLORS[color] || CATEGORY_COLORS.Other;
 
-            <div className="category-color-picker">
-
-              {COLORS.map((color) => {
-                const colorStyle =
-                  CUSTOM_CATEGORY_COLORS[color] || CATEGORY_COLORS.Other;
-
-                return (
-                  <button
-                    key={color}
-                    type="button"
-                    className={`category-color-option ${categoryColor === color ? 'selected' : ''
-                      }`}
-                    onClick={() => setCategoryColor(color)}
-                    aria-label={`Choose ${color} color`}
-                    title={color}
-                  >
-                    <Tag
-                      size={18}
-                      style={{ color: colorStyle.color }}
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      className={`category-color-option ${categoryColor === color ? 'selected' : ''
+                        }`}
+                      style={{
+                        '--picker-color': colorStyle.color,
+                      }}
+                      onClick={() => setCategoryColor(color)}
+                      aria-label={`Choose ${color} color`}
+                      aria-pressed={categoryColor === color}
+                      title={color}
                     />
-                  </button>
-                );
-              })}
+                  );
+                })}
+              </div>
 
-            </div>
+              <label>Choose Icon</label>
 
-            <label>Choose Icon</label>
+              <div className="category-icon-picker">
 
-            <div className="category-icon-picker">
+                {CATEGORY_ICONS.map((iconName) => {
+                  const Icon =
+                    CATEGORY_ICONS_MAP[iconName] || Tag;
 
-              {CATEGORY_ICONS.map((iconName) => {
-                const Icon =
-                  CATEGORY_ICONS_MAP[iconName] || Tag;
+                  return (
+                    <button
+                      key={iconName}
+                      type="button"
+                      className={`category-icon-option ${categoryIcon === iconName ? 'selected' : ''
+                        }`}
+                      onClick={() => setCategoryIcon(iconName)}
+                      aria-label={`${iconName} icon`}
+                      aria-pressed={categoryIcon === iconName}
+                      title={iconName}
+                    >
+                      <Icon size={20} />
+                    </button>
+                  );
+                })}
 
-                return (
-                  <button
-                    key={iconName}
-                    type="button"
-                    className={`category-icon-option ${categoryIcon === iconName ? 'selected' : ''
-                      }`}
-                    onClick={() => setCategoryIcon(iconName)}
-                    aria-label={`${iconName} icon`}
-                    aria-pressed={categoryIcon === iconName}
-                    title={iconName}
-                  >
-                    <Icon size={20} />
-                  </button>
-                );
-              })}
+              </div>
 
-            </div>
+              {categoryError && (
+                <p className="profile-error" role="alert">
+                  {categoryError}
+                </p>
+              )}
 
-            {categoryError && (
-              <p className="profile-error" role="alert">
-                {categoryError}
-              </p>
-            )}
+              <div className="profile-modal-actions">
 
-            <div className="profile-modal-actions">
+                <button
+                  type="button"
+                  className="profile-modal-cancel"
+                  onClick={() => setCategoryModalOpen(false)}
+                >
+                  Cancel
+                </button>
 
-              <button
-                type="button"
-                className="profile-modal-cancel"
-                onClick={() => setCategoryModalOpen(false)}
-              >
-                Cancel
-              </button>
+                <button
+                  type="submit"
+                  className="profile-modal-save"
+                >
+                  {editingCategory
+                    ? 'Save Changes'
+                    : 'Add Category'}
+                </button>
 
-              <button
-                type="submit"
-                className="profile-modal-save"
-              >
-                {editingCategory
-                  ? 'Save Changes'
-                  : 'Add Category'}
-              </button>
+              </div>
 
-            </div>
-
-          </form>
-        </div>
-      )}
+            </form>
+          </div>,
+          document.body
+        )
+      }
 
       {/* ==========================================
           DELETE CATEGORY CONFIRMATION
       ========================================== */}
 
-      {deleteCategory && activeSection === 'categories' && (
-        <div className="profile-modal-overlay">
+      {deleteCategory && activeSection === 'categories' &&
+        createPortal(
+          <div className="profile-modal-overlay">
 
-          <div className="profile-budget-modal category-delete-modal">
+            <div className="profile-budget-modal category-delete-modal">
 
-            <h3>Delete Category?</h3>
+              <h3>Delete Category?</h3>
 
-            <p>
-              Are you sure you want to delete{' '}
-              <strong>{deleteCategory.name}</strong>?
-            </p>
+              <p>
+                Are you sure you want to delete{' '}
+                <strong>{deleteCategory.name}</strong>?
+              </p>
 
-            <p className="category-delete-note">
-              Existing expenses in this category will be moved to Other.
-            </p>
+              <p className="category-delete-note">
+                Existing expenses in this category will be moved to Other.
+              </p>
 
-            <div className="profile-modal-actions">
+              <div className="profile-modal-actions">
 
-              <button
-                type="button"
-                className="profile-modal-cancel"
-                onClick={() => setDeleteCategory(null)}
-              >
-                Cancel
-              </button>
+                <button
+                  type="button"
+                  className="profile-modal-cancel"
+                  onClick={() => setDeleteCategory(null)}
+                >
+                  Cancel
+                </button>
 
-              <button
-                type="button"
-                className="category-confirm-delete"
-                onClick={handleCategoryDelete}
-              >
-                Delete Category
-              </button>
+                <button
+                  type="button"
+                  className="category-confirm-delete"
+                  onClick={handleCategoryDelete}
+                >
+                  Delete Category
+                </button>
+
+              </div>
 
             </div>
 
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )
+      }
 
       {/* ==========================================
           BACKUP & RESTORE

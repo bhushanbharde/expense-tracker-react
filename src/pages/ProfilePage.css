@@ -617,29 +617,22 @@
 .profile-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(20, 20, 50, 0.45);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-  animation: confirm-overlay-in 180ms ease-out both;
-}
 
-.category-modal {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 420px;
-  max-height: none;
-  overflow: visible;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 20px;
-  box-shadow: 0 12px 40px rgba(20, 20, 50, 0.2);
-  animation: confirm-dialog-in 220ms ease-out both;
+  padding: 40px;
+  box-sizing: border-box;
+
+  background: rgba(20, 20, 50, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  z-index: 99999;
 }
 
 .profile-modal-heading {
@@ -885,8 +878,10 @@
   height: 42px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
+
+  background: color-mix(in srgb,
+      var(--category-color) 15%,
+      var(--bg-surface));
 }
 
 .category-item-icon svg {
@@ -1003,20 +998,116 @@
   text-align: right;
 }
 
-/* Add / Edit Category Modal */
+/* ---------- Add / Edit Category Modal ---------- */
 
 .category-modal {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  max-width: 420px;
   max-height: none;
+
+  padding: 24px;
+  box-sizing: border-box;
+
   overflow: visible;
-  gap: 12px;
+
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+
+  box-shadow: 0 12px 40px rgba(20, 20, 50, 0.2);
+
+  animation: confirm-dialog-in 220ms ease-out both;
+
+  /* Keep modal content sharp */
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
+/* Modal heading */
 .category-modal .profile-modal-heading {
-  margin-bottom: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
-.category-modal .profile-modal-actions {
+/* Form labels */
+.category-modal label {
+  display: block;
   margin-top: 4px;
+}
+
+/* Category name input */
+.category-modal input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Character count */
+.category-modal .category-character-count {
+  display: block;
+  margin-top: -6px;
+  text-align: right;
+}
+
+/* Modal action buttons */
+.category-modal .profile-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ---------- Category Color Picker ---------- */
+
+.category-color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+
+.category-color-option {
+  display: block;
+  flex: 0 0 34px;
+
+  width: 34px;
+  height: 34px;
+  padding: 0;
+
+  background: var(--picker-color);
+  border: 3px solid var(--bg-surface);
+  border-radius: 50%;
+
+  box-shadow: 0 0 0 1px var(--border-default);
+
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-color-option:hover {
+  transform: scale(1.12);
+}
+
+.category-color-option.selected {
+  box-shadow:
+    0 0 0 2px var(--bg-surface),
+    0 0 0 4px var(--brand-primary);
+  transform: scale(1.08);
+}
+
+.category-color-option:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 4px;
 }
 
 .category-character-count {
@@ -1037,31 +1128,30 @@
 }
 
 .category-color-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
+  display: block;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 1px solid var(--border-default);
-  border-radius: 11px;
-  background: var(--bg-surface);
-  cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.15s ease;
-}
 
-.category-color-option svg {
-  width: 19px;
-  height: 19px;
+  background: var(--picker-color);
+  border: 2px solid var(--bg-surface);
+  border-radius: 50%;
+
+  box-shadow: 0 0 0 1px var(--border-default);
+  cursor: pointer;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .category-color-option:hover {
-  border-color: var(--brand-primary);
-  transform: translateY(-2px);
+  transform: scale(1.12);
 }
 
 .category-color-option.selected {
-  background: var(--brand-primary-soft);
+  box-shadow:
+    0 0 0 2px var(--bg-surface),
+    0 0 0 4px var(--brand-primary);
 }
 
 .category-color-option:focus-visible {
@@ -1097,6 +1187,28 @@
   border-color: var(--brand-primary);
   background: var(--brand-primary-soft);
   color: var(--brand-primary);
+}
+
+.category-delete-modal {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  box-sizing: border-box;
+
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+
+  box-shadow: 0 12px 40px rgba(20, 20, 50, 0.2);
+
+  animation: confirm-dialog-in 220ms ease-out both;
+
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .category-delete-modal>h3 {
@@ -1141,10 +1253,8 @@
 ===================================== */
 
 :root[data-theme="dark"] .category-item-icon {
-  background: color-mix(
-    in srgb,
-    var(--category-color) 20%,
-    var(--bg-surface)
-  );
+  background: color-mix(in srgb,
+      var(--category-color) 20%,
+      var(--bg-surface));
   border-color: transparent;
 }

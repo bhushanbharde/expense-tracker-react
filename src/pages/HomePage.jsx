@@ -28,6 +28,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 
+import * as LucideIcons from 'lucide-react';
+
+import {
+  getCategoryColorStyle,
+  getCategoryIcon as getCategoryIconName
+} from '../services/categoryService';
+
+
+
 // ---------- Category Icons ----------
 
 const CATEGORY_ICONS = {
@@ -74,6 +83,20 @@ function formatDate(dateString) {
   });
 }
 
+function getDynamicCategoryIcon(categoryName, customCategories) {
+  const iconName = getCategoryIconName(
+    categoryName,
+    customCategories
+  );
+
+  const componentName = iconName
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+
+  return LucideIcons[componentName] || LucideIcons.Tag;
+}
+
 // ---------- Home Page ----------
 
 export default function HomePage({ onNavigate }) {
@@ -92,6 +115,7 @@ export default function HomePage({ onNavigate }) {
     budget: monthlyBudget,
     deleteExpense,
     undoDeleteExpense,
+    categories: customCategories
   } = useExpenseData();
 
   const { user } = useAuth();
@@ -616,8 +640,15 @@ export default function HomePage({ onNavigate }) {
 
           {categories.length > 0 ? (
             categories.map((category) => {
-              const Icon = category.icon;
-              const colors = getCategoryColors(category.name);
+              const Icon = getDynamicCategoryIcon(
+                category.name,
+                customCategories
+              );
+
+              const colors = getCategoryColorStyle(
+                category.name,
+                customCategories
+              );
 
               return (
                 <div
@@ -719,8 +750,18 @@ export default function HomePage({ onNavigate }) {
 
           {transactions.length > 0 ? (
             transactions.map((transaction) => {
-              const Icon = transaction.icon;
-              const colors = getCategoryColors(transaction.category);
+              // const Icon = transaction.icon;
+              // const colors = getCategoryColors(transaction.category);
+
+              const Icon = getDynamicCategoryIcon(
+                transaction.category,
+                customCategories
+              );
+
+              const colors = getCategoryColorStyle(
+                transaction.category,
+                customCategories
+              );
 
               return (
                 <div
