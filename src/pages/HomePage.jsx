@@ -10,7 +10,9 @@ import {
   HeartPulse,
   Ellipsis,
   ChevronRight,
+  ChevronLeft,
   Trash2,
+  UserRound,
 } from 'lucide-react';
 
 import './HomePage.css';
@@ -24,6 +26,7 @@ import { useExpenseData } from '../context/ExpenseDataContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useAuth } from '../context/AuthContext';
 
 // ---------- Category Icons ----------
 
@@ -80,6 +83,8 @@ export default function HomePage({ onNavigate }) {
   const [expenseToDelete, setExpenseToDelete] = useState(null);
   const [deletedExpense, setDeletedExpense] = useState(null);
   const undoTimerRef = useRef(null);
+  const [selectedPeriod, setSelectedPeriod] = useState('month');
+  const [selectedPeriodDate, setSelectedPeriodDate] = useState(() => new Date());
 
   // Read shared application data
   const {
@@ -88,6 +93,18 @@ export default function HomePage({ onNavigate }) {
     deleteExpense,
     undoDeleteExpense,
   } = useExpenseData();
+
+  const { user } = useAuth();
+
+  const displayName = user?.displayName?.trim() ||
+    (user ? 'Google User' : 'Guest User');
+
+  const userInitials = displayName
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   const CATEGORY_COLORS = {
     Food: {
@@ -181,6 +198,85 @@ export default function HomePage({ onNavigate }) {
     }
   }
 
+  function startOfWeek(date) {
+    const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = result.getDay();
+    const daysSinceMonday = (day + 6) % 7;
+
+    result.setDate(result.getDate() - daysSinceMonday);
+    return result;
+  }
+
+  function toDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function getPeriodRange(period, selectedDate) {
+    const date = new Date(selectedDate);
+    let start;
+    let end;
+    let label;
+
+    if (period === 'week') {
+      start = startOfWeek(date);
+      end = new Date(start);
+      end.setDate(start.getDate() + 6);
+
+      const options = { day: 'numeric', month: 'short' };
+      label = `${start.toLocaleDateString('en-IN', options)} – ${end.toLocaleDateString('en-IN', options)}`;
+    } else if (period === 'month') {
+      start = new Date(date.getFullYear(), date.getMonth(), 1);
+      end = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+
+      label = date.toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric',
+      });
+    } else {
+      start = new Date(date.getFullYear(), 0, 1);
+      end = new Date(date.getFullYear(), 11, 31);
+
+      label = String(date.getFullYear());
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Do not include future days in the current period's daily average.
+    const effectiveEnd = end > today ? today : end;
+
+    const daysInPeriod =
+      Math.max(1, Math.floor((effectiveEnd - start) / 86400000) + 1);
+
+    return {
+      start,
+      end,
+      startKey: toDateKey(start),
+      endKey: toDateKey(end),
+      label,
+      daysInPeriod,
+    };
+  }
+
+  function changePeriodDate(period, date, direction) {
+    const result = new Date(date);
+
+    if (period === 'week') {
+      result.setDate(result.getDate() + direction * 7);
+    } else if (period === 'month') {
+      result.setDate(1);
+      result.setMonth(result.getMonth() + direction);
+    } else {
+      result.setFullYear(result.getFullYear() + direction);
+    }
+
+    return result;
+  }
+
   useEffect(() => {
     return () => {
       if (undoTimerRef.current) {
@@ -204,6 +300,83 @@ export default function HomePage({ onNavigate }) {
     [monthlyExpenses]
   );
 
+  const selectedPeriodRange = useMemo(
+    () => getPeriodRange(selectedPeriod, selectedPeriodDate),
+    [selectedPeriod, selectedPeriodDate]
+  );
+
+  const selectedPeriodExpenses = useMemo(() => {
+    return expenses.filter((expense) => {
+      const expenseDate = expense.date;
+
+      return (
+        expenseDate >= selectedPeriodRange.startKey &&
+        expenseDate <= selectedPeriodRange.endKey
+      );
+    });
+  }, [expenses, selectedPeriodRange]);
+
+  const selectedTotalSpent = selectedPeriodExpenses.reduce(
+    (sum, expense) => sum + Number(expense.amount || 0),
+    0
+  );
+
+  const selectedTransactionCount = selectedPeriodExpenses.length;
+
+  const dailyAverage =
+    selectedTotalSpent / selectedPeriodRange.daysInPeriod;
+
+  const topCategory = useMemo(() => {
+    const categoryTotals = {};
+
+    selectedPeriodExpenses.forEach((expense) => {
+      const category = expense.category || 'Other';
+
+      categoryTotals[category] =
+        (categoryTotals[category] || 0) + Number(expense.amount || 0);
+    });
+
+    const [category, amount] = Object.entries(categoryTotals).sort(
+      (a, b) => b[1] - a[1]
+    )[0] || ['No spending yet', 0];
+
+    return { category, amount };
+  }, [selectedPeriodExpenses]);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const nextPeriodDate = changePeriodDate(
+    selectedPeriod,
+    selectedPeriodDate,
+    1
+  );
+
+  const nextPeriodRange = getPeriodRange(selectedPeriod, nextPeriodDate);
+
+  const canGoNext = nextPeriodRange.start <= today;
+
+  const handlePeriodNavigation = (direction) => {
+    const nextDate = changePeriodDate(
+      selectedPeriod,
+      selectedPeriodDate,
+      direction
+    );
+
+    if (direction > 0) {
+      const nextRange = getPeriodRange(selectedPeriod, nextDate);
+
+      if (nextRange.start > today) return;
+    }
+
+    setSelectedPeriodDate(nextDate);
+  };
+
+  const handlePeriodChange = (period) => {
+    setSelectedPeriod(period);
+    setSelectedPeriodDate(new Date());
+  };
+
   // Budget calculations
   const remaining = monthlyBudget - totalSpent;
 
@@ -224,25 +397,29 @@ export default function HomePage({ onNavigate }) {
 
   // ---------- Category Breakdown ----------
 
+
   const categories = useMemo(() => {
     const categoryTotals = {};
 
-    monthlyExpenses.forEach((expense) => {
-      categoryTotals[expense.category] =
-        (categoryTotals[expense.category] || 0) + expense.amount;
+    selectedPeriodExpenses.forEach((expense) => {
+      const name = expense.category || 'Other';
+
+      categoryTotals[name] =
+        (categoryTotals[name] || 0) + Number(expense.amount || 0);
     });
 
     return Object.entries(categoryTotals)
       .map(([name, amount]) => ({
         name,
         amount,
-        percentage: totalSpent > 0
-          ? (amount / totalSpent) * 100
-          : 0,
+        percentage:
+          selectedTotalSpent > 0
+            ? (amount / selectedTotalSpent) * 100
+            : 0,
         icon: getCategoryIcon(name),
       }))
       .sort((a, b) => b.amount - a.amount);
-  }, [monthlyExpenses, totalSpent]);
+  }, [selectedPeriodExpenses, selectedTotalSpent]);
 
   // ---------- Recent Transactions ----------
 
@@ -263,25 +440,53 @@ export default function HomePage({ onNavigate }) {
   return (
     <div className="home-page">
 
-      <section className="home-welcome">
-        <div>
-          <p className="home-greeting">Welcome back,</p>
-          <h2>Good morning!</h2>
-          <p className="home-date">Here's your financial overview.</p>
-        </div>
 
-        <div className="home-month-label">
-          {currentMonth}
-        </div>
-      </section>
-
-      {/* Monthly Spending */}
+      {/* Period Spending Summary */}
 
       <section className="home-summary-card">
+        <div className="summary-period-header">
+          <div className="summary-period-tabs">
+            {['week', 'month', 'year'].map((period) => (
+              <button
+                key={period}
+                type="button"
+                className={`summary-period-tab ${selectedPeriod === period ? 'active' : ''
+                  }`}
+                onClick={() => handlePeriodChange(period)}
+              >
+                {period.charAt(0).toUpperCase() + period.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="summary-period-navigation">
+          <button
+            type="button"
+            className="summary-period-arrow"
+            onClick={() => handlePeriodNavigation(-1)}
+            aria-label="Previous period"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <span>{selectedPeriodRange.label}</span>
+
+          <button
+            type="button"
+            className="summary-period-arrow"
+            onClick={() => handlePeriodNavigation(1)}
+            disabled={!canGoNext}
+            aria-label="Next period"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+
         <div className="summary-card-top">
           <div>
-            <p className="summary-label">Total spending this month</p>
-            <h1>{formatCurrency(totalSpent)}</h1>
+            <p className="summary-label">Total spending</p>
+            <h1>{formatCurrency(selectedTotalSpent)}</h1>
           </div>
 
           <div className="summary-icon">
@@ -293,9 +498,14 @@ export default function HomePage({ onNavigate }) {
           <span className="comparison-icon">
             <ArrowDownRight size={16} />
           </span>
-          <span>{monthlyExpenses.length} transactions</span>
-          <span className="comparison-muted">this month</span>
+          <span>{selectedTransactionCount} transactions</span>
+          <span className="comparison-muted">
+            this {selectedPeriod}
+          </span>
         </div>
+
+        <div className="summary-decoration summary-decoration-one" />
+        <div className="summary-decoration summary-decoration-two" />
       </section>
 
       {/* Monthly Budget */}
@@ -347,6 +557,40 @@ export default function HomePage({ onNavigate }) {
               ? formatCurrency(monthlyBudget)
               : 'Not set'}
           </span>
+        </div>
+      </section>
+
+
+      {/* Spending Insights */}
+
+      <section className="home-insights-section">
+        <div className="home-section-heading">
+          <div>
+            <h3>Spending insights</h3>
+            <p>Insights for your selected period</p>
+          </div>
+        </div>
+
+        <div className="home-insights-grid">
+          <div className="home-insight-card">
+            <span className="insight-card-label">Top category</span>
+            <strong className="insight-card-value">
+              {topCategory.category}
+            </strong>
+            <span className="insight-card-amount">
+              {formatCurrency(topCategory.amount)}
+            </span>
+          </div>
+
+          <div className="home-insight-card">
+            <span className="insight-card-label">Daily average</span>
+            <strong className="insight-card-value">
+              {formatCurrency(dailyAverage)}
+            </strong>
+            <span className="insight-card-caption">
+              Based on selected period
+            </span>
+          </div>
         </div>
       </section>
 
@@ -407,7 +651,9 @@ export default function HomePage({ onNavigate }) {
               );
             })
           ) : (
-            <p>No category spending recorded this month.</p>
+            <p>
+              No category spending recorded for this {selectedPeriod}.
+            </p>
           )}
 
         </div>
@@ -576,14 +822,18 @@ export default function HomePage({ onNavigate }) {
         </div>
       )}
 
-      <ExpenseForm
-        isOpen={isExpenseFormOpen}
-        onClose={() => {
-          setIsExpenseFormOpen(false);
-          setSelectedExpense(null);
-        }}
-        initialExpense={selectedExpense}
-      />
+      {isExpenseFormOpen &&
+        createPortal(
+          <ExpenseForm
+            isOpen={isExpenseFormOpen}
+            onClose={() => {
+              setIsExpenseFormOpen(false);
+              setSelectedExpense(null);
+            }}
+            initialExpense={selectedExpense}
+          />,
+          document.body
+        )}
 
     </div>
   );

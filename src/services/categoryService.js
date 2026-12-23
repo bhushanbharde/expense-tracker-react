@@ -34,6 +34,38 @@ export const COLORS = [
   'gray'
 ];
 
+// Supported Lucide icon names for custom categories
+export const CATEGORY_ICONS = [
+  'tag',
+  'utensils',
+  'shopping-bag',
+  'car',
+  'bus',
+  'train',
+  'plane',
+  'house',
+  'receipt',
+  'lightbulb',
+  'heart-pulse',
+  'graduation-cap',
+  'gift',
+  'briefcase',
+  'gamepad-2',
+  'coffee',
+  'paw-print',
+  'baby',
+  'shirt',
+  'smartphone',
+  'wifi',
+  'dumbbell',
+  'music',
+  'book-open',
+  'wallet',
+  'ellipsis'
+];
+
+export const DEFAULT_CATEGORY_ICON = 'tag';
+
 export const MAX_CUSTOM = 20;
 export const MAX_NAME = 20;
 
@@ -46,15 +78,23 @@ export function cleanCategoryName(value) {
     .slice(0, MAX_NAME);
 }
 
+// ---------- Category Icon Validation ----------
+
+export function cleanCategoryIcon(icon) {
+  return CATEGORY_ICONS.includes(icon)
+    ? icon
+    : DEFAULT_CATEGORY_ICON;
+}
+
 // ---------- Custom Category Validation ----------
 
 export function cleanCustomList(list, existing = []) {
   const result = [];
-  const known = existing || [];
+  const known = Array.isArray(existing) ? existing : [];
 
   const used = new Set(
     BUILT_IN.concat([OTHER], known).map((category) =>
-      category.name.toLowerCase()
+      String(category.name || '').toLowerCase()
     )
   );
 
@@ -79,7 +119,8 @@ export function cleanCustomList(list, existing = []) {
 
     result.push({
       name,
-      color: COLORS.includes(raw.color) ? raw.color : 'gray'
+      color: COLORS.includes(raw.color) ? raw.color : 'gray',
+      icon: cleanCategoryIcon(raw.icon)
     });
   });
 
@@ -130,12 +171,23 @@ export function getCategoryColor(name, customCategories = []) {
   return category ? category.color : 'gray';
 }
 
-// ---------- Add and Remove Categories ----------
+export function getCategoryIcon(name, customCategories = []) {
+  const category = getAllCategories(customCategories).find(
+    (item) => item.name === name
+  );
+
+  return category
+    ? cleanCategoryIcon(category.icon)
+    : DEFAULT_CATEGORY_ICON;
+}
+
+// ---------- Add Custom Category ----------
 
 export function addCustomCategory(
   customCategories,
   name,
-  color = 'gray'
+  color = 'gray',
+  icon = DEFAULT_CATEGORY_ICON
 ) {
   const current = cleanCustomList(customCategories);
   const cleanedName = cleanCategoryName(name);
@@ -171,7 +223,8 @@ export function addCustomCategory(
 
   const newCategory = {
     name: cleanedName,
-    color: COLORS.includes(color) ? color : 'gray'
+    color: COLORS.includes(color) ? color : 'gray',
+    icon: cleanCategoryIcon(icon)
   };
 
   return {
@@ -180,6 +233,69 @@ export function addCustomCategory(
     categories: [...current, newCategory]
   };
 }
+
+// ---------- Edit Custom Category ----------
+
+export function updateCustomCategory(
+  customCategories,
+  oldName,
+  name,
+  color = 'gray',
+  icon = DEFAULT_CATEGORY_ICON
+) {
+  const current = cleanCustomList(customCategories);
+  const cleanedName = cleanCategoryName(name);
+
+  const index = current.findIndex(
+    (category) => category.name === oldName
+  );
+
+  if (index === -1) {
+    return {
+      success: false,
+      message: 'Custom category not found.',
+      categories: current
+    };
+  }
+
+  if (!cleanedName) {
+    return {
+      success: false,
+      message: 'Please enter a category name.',
+      categories: current
+    };
+  }
+
+  const exists = getAllCategories(current).some(
+    (category) =>
+      category.name.toLowerCase() === cleanedName.toLowerCase() &&
+      category.name !== oldName
+  );
+
+  if (exists || cleanedName.toLowerCase() === 'all') {
+    return {
+      success: false,
+      message: 'This category name is already in use.',
+      categories: current
+    };
+  }
+
+  const updated = [...current];
+
+  updated[index] = {
+    name: cleanedName,
+    color: COLORS.includes(color) ? color : 'gray',
+    icon: cleanCategoryIcon(icon)
+  };
+
+  return {
+    success: true,
+    message: 'Category updated successfully.',
+    categories: updated
+  };
+}
+
+// ---------- Remove Custom Category ----------
 
 export function removeCustomCategory(
   customCategories,

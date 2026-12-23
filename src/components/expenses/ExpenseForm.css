@@ -6,22 +6,16 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(20, 20, 50, 0.45);
-  backdrop-filter: blur(3px);
+  background: rgba(20, 20, 50, 0.35);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .expense-form-modal {
-  width: 100%;
-  max-width: 460px;
-  max-height: min(90vh, 720px);
-  overflow-y: auto;
-  background: var(--bg-surface, #fff);
-  border: 1px solid var(--border-default, #E4E6F0);
-  border-radius: 20px;
-  box-shadow: 0 8px 28px color-mix(in srgb,
-      var(--brand-primary) 16%,
-      transparent);
-  animation: expense-modal-in 180ms ease-out;
+  position: relative;
+  z-index: 1;
+  background: var(--bg-surface);
+  /* Keep your existing modal styles */
 }
 
 .expense-form-header {

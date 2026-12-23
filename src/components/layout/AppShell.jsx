@@ -118,10 +118,12 @@ function AppShell() {
 
       <main className="main-content">
 
-        <PageHeader
-          title={currentPage.title}
-          subtitle={currentPage.subtitle}
-        />
+        {activePage !== 'home' && (
+          <PageHeader
+            title={currentPage.title}
+            subtitle={currentPage.subtitle}
+          />
+        )}
 
         <section key={activePage} className="page-content">
 
