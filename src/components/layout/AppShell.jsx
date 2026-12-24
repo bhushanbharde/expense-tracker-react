@@ -10,6 +10,7 @@ import ProfilePage from '../../pages/ProfilePage';
 import TransactionsPage from '../../pages/TransactionsPage';
 import SettingsPage from '../../pages/SettingsPage';
 
+
 const THEME_KEY = 'expense-tracker:theme';
 
 const pageDetails = {
@@ -37,6 +38,7 @@ const pageDetails = {
 
 function AppShell() {
   const [activePage, setActivePage] = useState('home');
+  const [profileSection, setProfileSection] = useState('main');
 
   const currentPage = pageDetails[activePage];
 
@@ -128,7 +130,17 @@ function AppShell() {
         <section key={activePage} className="page-content">
 
           {activePage === 'home' && (
-            <HomePage onNavigate={setActivePage} />
+            <HomePage
+              onNavigate={setActivePage}
+              onOpenBudget={() => {
+                setProfileSection('budget');
+                setActivePage('profile');
+              }}
+              onOpenCategories={() => {
+                setProfileSection('categories');
+                setActivePage('profile');
+              }}
+            />
           )}
 
           {activePage === 'transactions' && (
@@ -136,7 +148,11 @@ function AppShell() {
           )}
 
           {activePage === 'profile' && (
-            <ProfilePage />
+            <ProfilePage
+              theme={theme}
+              onThemeChange={setTheme}
+              initialSection={profileSection}
+            />
           )}
 
           {activePage === 'insights' && (

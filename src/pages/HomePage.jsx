@@ -99,7 +99,7 @@ function getDynamicCategoryIcon(categoryName, customCategories) {
 
 // ---------- Home Page ----------
 
-export default function HomePage({ onNavigate }) {
+export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories }) {
 
   const [isExpenseFormOpen, setIsExpenseFormOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState(null);
@@ -466,7 +466,6 @@ export default function HomePage({ onNavigate }) {
 
 
       {/* Period Spending Summary */}
-
       <section className="home-summary-card">
         <div className="summary-period-header">
           <div className="summary-period-tabs">
@@ -532,8 +531,52 @@ export default function HomePage({ onNavigate }) {
         <div className="summary-decoration summary-decoration-two" />
       </section>
 
-      {/* Monthly Budget */}
+      {/* Quick Actions */}
+      <section className="home-quick-actions">
+        <div className="home-section-heading">
+          <div>
+            <h3>Quick actions</h3>
+            <p>Manage your expenses</p>
+          </div>
+        </div>
 
+        <div className="quick-action-list">
+          <button
+            type="button"
+            className="quick-action-item"
+            onClick={openAddExpense}
+          >
+            <span className="quick-action-icon">
+              <Plus size={20} />
+            </span>
+            <span>Add expense</span>
+          </button>
+
+          <button
+            type="button"
+            className="quick-action-item"
+            onClick={onOpenBudget}
+          >
+            <span className="quick-action-icon">
+              <Wallet size={20} />
+            </span>
+            <span>Budgets</span>
+          </button>
+
+          <button
+            type="button"
+            className="quick-action-item"
+            onClick={onOpenCategories}
+          >
+            <span className="quick-action-icon">
+              <ShoppingBag size={20} />
+            </span>
+            <span>Categories</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Monthly Budget */}
       <section className="home-budget-card">
         <div className="home-section-heading">
           <div>
@@ -541,7 +584,11 @@ export default function HomePage({ onNavigate }) {
             <p>Keep track of your spending limit</p>
           </div>
 
-          <button className="text-action" type="button">
+          <button
+            className="text-action"
+            type="button"
+            onClick={onOpenBudget}
+          >
             View details <ChevronRight size={16} />
           </button>
         </div>
@@ -584,9 +631,7 @@ export default function HomePage({ onNavigate }) {
         </div>
       </section>
 
-
       {/* Spending Insights */}
-
       <section className="home-insights-section">
         <div className="home-section-heading">
           <div>
@@ -619,7 +664,6 @@ export default function HomePage({ onNavigate }) {
       </section>
 
       {/* Spending by Category */}
-
       <section className="home-categories-section">
         <div className="home-section-heading">
           <div>
@@ -690,46 +734,8 @@ export default function HomePage({ onNavigate }) {
         </div>
       </section>
 
-      {/* Quick Actions */}
-
-      <section className="home-quick-actions">
-        <div className="home-section-heading">
-          <div>
-            <h3>Quick actions</h3>
-            <p>Manage your expenses</p>
-          </div>
-        </div>
-
-        <div className="quick-action-list">
-          <button
-            type="button"
-            className="quick-action-item"
-            onClick={openAddExpense}
-          >
-            <span className="quick-action-icon">
-              <Plus size={20} />
-            </span>
-            <span>Add expense</span>
-          </button>
-
-          <button type="button" className="quick-action-item">
-            <span className="quick-action-icon">
-              <Wallet size={20} />
-            </span>
-            <span>Budgets</span>
-          </button>
-
-          <button type="button" className="quick-action-item">
-            <span className="quick-action-icon">
-              <ShoppingBag size={20} />
-            </span>
-            <span>Categories</span>
-          </button>
-        </div>
-      </section>
 
       {/* Recent Transactions */}
-
       <section className="home-recent-section">
         <div className="home-section-heading">
           <div>
@@ -786,7 +792,7 @@ export default function HomePage({ onNavigate }) {
                   </div>
 
                   <strong className="transaction-amount">
-                    -{formatCurrency(transaction.amount)}
+                    {formatCurrency(transaction.amount)}
                   </strong>
 
                   <button

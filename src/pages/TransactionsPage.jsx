@@ -353,7 +353,7 @@ export default function TransactionsPage() {
                       </div>
 
                       <strong className="transaction-history-amount">
-                        −{formatCurrency(expense.amount)}
+                        {formatCurrency(expense.amount)}
                       </strong>
 
                       <ChevronRight

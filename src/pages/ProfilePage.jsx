@@ -55,7 +55,12 @@ import {
   CheckCircle2,
   WifiOff,
   AlertCircle,
-  Clock
+  Clock,
+  Download,
+  FileJson,
+  History,
+  HardDriveDownload,
+  FileText,
 } from 'lucide-react';
 
 import {
@@ -72,6 +77,7 @@ import {
 } from '../services/categoryService';
 
 import './ProfilePage.css';
+import { generateExpenseReportPDF } from '../services/pdfReportService';
 
 // --------------------------------------------------
 // CATEGORY COLORS
@@ -291,7 +297,7 @@ function formatLastSynced(value) {
 // PROFILE PAGE
 // --------------------------------------------------
 
-function ProfilePage() {
+function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
   const { user, authLoading } = useAuth();
 
   const { syncState, syncNow } = useSync();
@@ -310,7 +316,7 @@ function ProfilePage() {
   // GENERAL STATE
   // ------------------------------------------------
 
-  const [activeSection, setActiveSection] = useState('main');
+  const [activeSection, setActiveSection] = useState(initialSection);
 
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState('');
@@ -337,14 +343,44 @@ function ProfilePage() {
   const [categoryError, setCategoryError] = useState('');
   const [deleteCategory, setDeleteCategory] = useState(null);
 
-  // ------------------------------------------------
+  // --------------------------------------------------
   // BACKUP STATE
-  // ------------------------------------------------
+  // --------------------------------------------------
 
   const fileInputRef = useRef(null);
 
   const [importLoading, setImportLoading] = useState(false);
   const [importMessage, setImportMessage] = useState('');
+
+  const [restoreMode, setRestoreMode] = useState('replace');
+  const [pendingBackup, setPendingBackup] = useState(null);
+  const [showRestoreConfirmation, setShowRestoreConfirmation] = useState(false);
+
+  const [backupHistory, setBackupHistory] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem('expense-tracker:backup-history') || '[]'
+      );
+    } catch {
+      return [];
+    }
+  });
+
+  // --------------------------------------------------
+  // PDF EXPORT STATE
+  // --------------------------------------------------
+
+  const [showPdfOptions, setShowPdfOptions] = useState(false);
+
+  const [pdfStartDate, setPdfStartDate] = useState('');
+  const [pdfEndDate, setPdfEndDate] = useState('');
+
+  const [pdfIncludeSummary, setPdfIncludeSummary] = useState(true);
+  const [pdfIncludeBudget, setPdfIncludeBudget] = useState(true);
+  const [pdfIncludeCategories, setPdfIncludeCategories] = useState(true);
+  const [pdfIncludeTransactions, setPdfIncludeTransactions] = useState(true);
+
+  const [pdfMessage, setPdfMessage] = useState('');
 
   // ------------------------------------------------
   // CATEGORY DATA
@@ -429,6 +465,165 @@ function ProfilePage() {
     return 'Your spending is currently within your budget. Keep maintaining this habit!';
   }, [budget, monthlySpent, budgetPercentage]);
 
+  // --------------------------------------------------
+  // BACKUP HELPERS
+  // --------------------------------------------------
+
+  const BACKUP_HISTORY_KEY = 'expense-tracker:backup-history';
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function saveBackupHistory(entry) {
+    const updatedHistory = [
+      entry,
+      ...backupHistory
+    ].slice(0, 10);
+
+    setBackupHistory(updatedHistory);
+
+    localStorage.setItem(
+      BACKUP_HISTORY_KEY,
+      JSON.stringify(updatedHistory)
+    );
+  }
+
+  // --------------------------------------------------
+  // DOWNLOAD FULL BACKUP
+  // --------------------------------------------------
+
+  function handleDownloadBackup() {
+    setError('');
+    setImportMessage('');
+
+    try {
+      const backup = {
+        app: 'expense-tracker',
+        version: 1,
+        createdAt: new Date().toISOString(),
+
+        expenses: expenses || [],
+        budget: Number(budget) || 0,
+        categories: categories || [],
+
+        settings: {
+          theme: theme || 'light',
+        },
+      };
+
+      const json = JSON.stringify(backup, null, 2);
+
+      const blob = new Blob(
+        [json],
+        { type: 'application/json' }
+      );
+
+      const fileSize = blob.size;
+
+      const date = new Date();
+
+      const filename =
+        `expense-tracker-backup-${date.toISOString().slice(0, 10)}.json`;
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = filename;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+
+      saveBackupHistory({
+        id: `${Date.now()}`,
+        filename,
+        date: date.toISOString(),
+        size: fileSize
+      });
+
+      setImportMessage('Backup downloaded successfully.');
+    } catch (error) {
+      setError(error.message || 'Unable to download backup.');
+    }
+  }
+
+  // --------------------------------------------------
+  // PDF REPORT EXPORT
+  // --------------------------------------------------
+
+  function handleFullPdfExport() {
+    setError('');
+    setPdfMessage('');
+
+    try {
+      generateExpenseReportPDF({
+        expenses: expenses || [],
+        budget: Number(budget) || 0,
+      });
+
+      setPdfMessage('Full PDF report downloaded successfully.');
+    } catch (error) {
+      setError(error.message || 'Unable to generate PDF report.');
+    }
+  }
+
+  function handleCustomPdfExport(event) {
+    event.preventDefault();
+
+    setError('');
+    setPdfMessage('');
+
+    if (!pdfStartDate && !pdfEndDate) {
+      setError('Please select at least one date for your custom report.');
+      return;
+    }
+
+    if (pdfStartDate && pdfEndDate && pdfStartDate > pdfEndDate) {
+      setError('Start date cannot be later than end date.');
+      return;
+    }
+
+    const hasSelectedSection =
+      pdfIncludeSummary ||
+      pdfIncludeBudget ||
+      pdfIncludeCategories ||
+      pdfIncludeTransactions;
+
+    if (!hasSelectedSection) {
+      setError('Please select at least one report section.');
+      return;
+    }
+
+    try {
+      generateExpenseReportPDF({
+        expenses: expenses || [],
+        budget: Number(budget) || 0,
+        startDate: pdfStartDate,
+        endDate: pdfEndDate,
+        includeSummary: pdfIncludeSummary,
+        includeBudget: pdfIncludeBudget,
+        includeCategories: pdfIncludeCategories,
+        includeTransactions: pdfIncludeTransactions,
+      });
+
+      setPdfMessage('Custom PDF report downloaded successfully.');
+      setShowPdfOptions(false);
+    } catch (error) {
+      setError(error.message || 'Unable to generate custom PDF report.');
+    }
+  }
+
   // ------------------------------------------------
   // BACKUP IMPORT
   // ------------------------------------------------
@@ -461,7 +656,7 @@ function ProfilePage() {
 
       if (
         backup.app !== 'expense-tracker' ||
-        backup.version !== 1 ||
+        ![1, 2].includes(backup.version) ||
         !Array.isArray(backup.expenses) ||
         !Array.isArray(backup.categories)
       ) {
@@ -485,33 +680,90 @@ function ProfilePage() {
         );
       }
 
-      const importedBudget = Number(backup.budget);
-
-      replaceData({
+      setPendingBackup({
+        ...backup,
         expenses: backup.expenses.map((expense) => ({
+          ...expense,
           id: expense.id,
           amount: Number(expense.amount),
           category: expense.category,
           note: String(expense.note || ''),
           date: expense.date
-        })),
-
-        budget:
-          Number.isFinite(importedBudget) && importedBudget > 0
-            ? importedBudget
-            : 0,
-
-        categories: backup.categories
+        }))
       });
 
-      setImportMessage(
-        `Successfully imported ${backup.expenses.length} expenses.`
-      );
+      setShowRestoreConfirmation(true);
+
     } catch (error) {
-      setError(error.message || 'Unable to import backup file.');
+      setError(error.message || 'Unable to read backup file.');
     } finally {
       setImportLoading(false);
       event.target.value = '';
+    }
+  }
+
+  function handleConfirmRestore() {
+    if (!pendingBackup) return;
+
+    try {
+      if (restoreMode === 'replace') {
+        replaceData({
+          expenses: pendingBackup.expenses,
+          budget: pendingBackup.budget,
+          categories: pendingBackup.categories
+        });
+      } else {
+        // Merge expenses using their IDs
+        const existingExpenseIds = new Set(
+          expenses.map((expense) => String(expense.id))
+        );
+
+        const newExpenses = pendingBackup.expenses.filter(
+          (expense) => !existingExpenseIds.has(String(expense.id))
+        );
+
+        // Merge categories using case-insensitive names
+        const existingCategoryNames = new Set(
+          categories.map((category) =>
+            String(category.name).toLowerCase()
+          )
+        );
+
+        const newCategories = pendingBackup.categories.filter(
+          (category) =>
+            category?.name &&
+            !existingCategoryNames.has(
+              String(category.name).toLowerCase()
+            )
+        );
+
+        setExpenses([...expenses, ...newExpenses]);
+        setCategories([...categories, ...newCategories]);
+
+        // Keep the existing budget if one is already configured
+        if (!budget || Number(budget) <= 0) {
+          setBudget(pendingBackup.budget);
+        }
+      }
+
+      // Restore theme when a valid theme is available
+      const importedTheme = pendingBackup.settings?.theme;
+
+      if (['light', 'dark'].includes(importedTheme)) {
+        onThemeChange?.(importedTheme);
+      }
+
+      setImportMessage(
+        restoreMode === 'replace'
+          ? 'Backup restored successfully. Existing data was replaced.'
+          : 'Backup merged successfully.'
+      );
+
+      setShowRestoreConfirmation(false);
+      setPendingBackup(null);
+
+    } catch (error) {
+      setError(error.message || 'Unable to restore backup.');
     }
   }
 
@@ -746,6 +998,21 @@ function ProfilePage() {
             </button>
           )}
 
+          {user && (
+            <button
+              type="button"
+              className="profile-auth-button profile-logout-button"
+              onClick={handleSignOut}
+              disabled={actionLoading}
+            >
+              <LogOut size={18} />
+
+              {actionLoading
+                ? 'Signing out...'
+                : 'Log Out'}
+            </button>
+          )}
+
           <div className="profile-menu">
 
             <button
@@ -862,25 +1129,24 @@ function ProfilePage() {
                 <div className="profile-sync-details">
                   <strong>
                     {syncState.phase === 'synced'
-                      ? 'All data synced'
+                      ? 'Cloud backup is up to date'
                       : syncState.phase === 'syncing'
-                        ? 'Syncing your data...'
+                        ? 'Updating cloud backup...'
                         : syncState.phase === 'connecting'
-                          ? 'Connecting to cloud...'
+                          ? 'Connecting to Firebase...'
                           : syncState.phase === 'offline'
-                            ? 'You are offline'
+                            ? 'Device is offline'
                             : syncState.phase === 'error'
-                              ? 'Sync issue'
-                              : 'Cloud sync'}
+                              ? 'Cloud backup issue'
+                              : 'Cloud backup status'}
                   </strong>
 
                   <span>
                     {user
-                      ? syncState.message ||
-                      (syncState.phase === 'synced'
-                        ? 'Your data is up to date.'
-                        : 'Your data is managed locally and in the cloud.')
-                      : 'Sign in to enable cloud synchronization.'}
+                      ? syncState.phase === 'synced'
+                        ? 'Your latest expense data is successfully synchronized with Firebase.'
+                        : syncState.message || 'Waiting for cloud synchronization.'
+                      : 'Sign in to enable Firebase cloud synchronization.'}
                   </span>
                 </div>
               </div>
@@ -957,21 +1223,6 @@ function ProfilePage() {
 
             </div>
           </section>
-
-          {user && (
-            <button
-              type="button"
-              className="profile-auth-button profile-logout-button"
-              onClick={handleSignOut}
-              disabled={actionLoading}
-            >
-              <LogOut size={18} />
-
-              {actionLoading
-                ? 'Signing out...'
-                : 'Log Out'}
-            </button>
-          )}
         </>
       )}
 
@@ -1434,24 +1685,148 @@ function ProfilePage() {
       }
 
       {/* ==========================================
-          BACKUP & RESTORE
+        BACKUP & RESTORE
       ========================================== */}
 
       {activeSection === 'backup' && (
         <section className="profile-section">
 
           <div className="profile-section-heading">
-            <p>Export or restore your expense data.</p>
+            <h3>Cloud Backup Status</h3>
+            <p>
+              Monitor the status of your expense data synchronized with Firebase.
+            </p>
           </div>
+
+          {/* DOWNLOAD BACKUP */}
 
           <div className="profile-restore-card">
 
-            <div>
-              <h3>Restore Backup</h3>
+            <div className="profile-backup-heading">
+              <div className="profile-backup-icon">
+                <Download size={21} />
+              </div>
 
-              <p>
-                Import your expenses, budget and categories from a JSON backup.
+              <div>
+                <h3>Download Full Backup</h3>
+                <p>
+                  Save all your expenses, budget, categories and app settings
+                  in a JSON file.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="profile-auth-button"
+              onClick={handleDownloadBackup}
+            >
+              <Download size={18} />
+              Download JSON Backup
+            </button>
+
+          </div>
+
+          {/* PDF REPORT EXPORT */}
+
+          <div className="profile-restore-card">
+
+            <div className="profile-backup-heading">
+              <div className="profile-backup-icon">
+                <FileText size={21} />
+              </div>
+
+              <div>
+                <h3>Export PDF Report</h3>
+                <p>
+                  Generate a printable PDF report of your expenses.
+                </p>
+              </div>
+            </div>
+
+            <div className="profile-pdf-actions">
+              <button
+                type="button"
+                className="profile-auth-button"
+                onClick={handleFullPdfExport}
+              >
+                <Download size={18} />
+                Download Full PDF Report
+              </button>
+
+              <button
+                type="button"
+                className="profile-auth-button"
+                onClick={() => setShowPdfOptions(true)}
+              >
+                <FileText size={18} />
+                Custom Date Range Report
+              </button>
+            </div>
+
+            {pdfMessage && (
+              <p className="profile-success" role="status">
+                {pdfMessage}
               </p>
+            )}
+
+          </div>
+
+          {/* RESTORE BACKUP */}
+
+          <div className="profile-restore-card">
+
+            <div className="profile-backup-heading">
+              <div className="profile-backup-icon">
+                <Upload size={21} />
+              </div>
+
+              <div>
+                <h3>Restore Backup</h3>
+                <p>
+                  Import a previously downloaded Expense Tracker JSON backup.
+                </p>
+              </div>
+            </div>
+
+            <div className="profile-restore-mode">
+
+              <strong>Choose Restore Mode</strong>
+
+              <label className="profile-restore-option">
+                <input
+                  type="radio"
+                  name="restore-mode"
+                  value="replace"
+                  checked={restoreMode === 'replace'}
+                  onChange={() => setRestoreMode('replace')}
+                />
+
+                <span>
+                  <strong>Replace Existing Data</strong>
+                  <small>
+                    Replace your current expenses, budget and custom categories.
+                  </small>
+                </span>
+              </label>
+
+              <label className="profile-restore-option">
+                <input
+                  type="radio"
+                  name="restore-mode"
+                  value="merge"
+                  checked={restoreMode === 'merge'}
+                  onChange={() => setRestoreMode('merge')}
+                />
+
+                <span>
+                  <strong>Merge with Existing Data</strong>
+                  <small>
+                    Add missing expenses and categories without removing existing records.
+                  </small>
+                </span>
+              </label>
+
             </div>
 
             <input
@@ -1471,7 +1846,7 @@ function ProfilePage() {
               <Upload size={18} />
 
               {importLoading
-                ? 'Importing...'
+                ? 'Reading Backup...'
                 : 'Import JSON Backup'}
             </button>
 
@@ -1481,13 +1856,62 @@ function ProfilePage() {
               </p>
             )}
 
-            {importMessage && (
-              <p className="profile-success" role="status">
-                {importMessage}
+          </div>
+
+          {/* BACKUP HISTORY */}
+
+          <div className="profile-restore-card">
+
+            <div className="profile-backup-heading">
+              <div className="profile-backup-icon">
+                <History size={21} />
+              </div>
+
+              <div>
+                <h3>Backup History</h3>
+                <p>Your 10 most recent downloaded backups.</p>
+              </div>
+            </div>
+
+            {backupHistory.length > 0 ? (
+              <div className="profile-backup-history">
+
+                {backupHistory.map((item) => (
+                  <div
+                    className="profile-backup-history-item"
+                    key={item.id}
+                  >
+                    <FileJson size={20} />
+
+                    <div>
+                      <strong>{item.filename}</strong>
+
+                      <small>
+                        {formatLastSynced(item.date)}
+                      </small>
+                    </div>
+
+                    <span>
+                      {formatFileSize(item.size)}
+                    </span>
+                  </div>
+                ))}
+
+              </div>
+            ) : (
+              <p className="profile-restore-note">
+                No backups downloaded yet.
               </p>
             )}
 
           </div>
+
+          {importMessage && (
+            <p className="profile-success" role="status">
+              {importMessage}
+            </p>
+          )}
+
         </section>
       )}
 
@@ -1508,10 +1932,7 @@ function ProfilePage() {
       {budgetModalOpen && activeSection === 'budget' && (
         <div className="profile-modal-overlay">
 
-          <form
-            className="profile-budget-modal"
-            onSubmit={handleBudgetSave}
-          >
+          <form className="profile-budget-modal category-modal  " onSubmit={handleBudgetSave} >
 
             <div className="profile-modal-heading">
               <div>
@@ -1575,6 +1996,213 @@ function ProfilePage() {
           </form>
         </div>
       )}
+
+
+      {/* ==========================================
+          RESTORE CONFIRMATION
+      ========================================== */}
+
+      {showRestoreConfirmation && pendingBackup &&
+        createPortal(
+          <div className="profile-modal-overlay">
+
+            <div className="profile-budget-modal category-modal">
+
+              <div className="profile-modal-heading">
+                <div>
+                  <h3>Confirm Restore</h3>
+                  <p>
+                    Please review your restore selection before continuing.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="profile-modal-close"
+                  onClick={() => {
+                    setShowRestoreConfirmation(false);
+                    setPendingBackup(null);
+                  }}
+                  aria-label="Close"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <p>
+                <strong>Restore mode:</strong>{' '}
+                {restoreMode === 'replace' ? 'Replace Existing Data' : 'Merge Data'}
+              </p>
+
+              <p>
+                <strong>Expenses in backup:</strong>{' '}
+                {pendingBackup.expenses.length}
+              </p>
+
+              <p>
+                <strong>Categories in backup:</strong>{' '}
+                {pendingBackup.categories.length}
+              </p>
+
+              {restoreMode === 'replace' && (
+                <p className="profile-error">
+                  Warning: Your current expenses, budget and custom categories
+                  will be replaced.
+                </p>
+              )}
+
+              <div className="profile-modal-actions">
+
+                <button
+                  type="button"
+                  className="profile-modal-cancel"
+                  onClick={() => {
+                    setShowRestoreConfirmation(false);
+                    setPendingBackup(null);
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  className="profile-modal-save"
+                  onClick={handleConfirmRestore}
+                >
+                  Confirm Restore
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>,
+          document.body
+        )
+      }
+
+      {/* ==========================================
+          CUSTOM PDF REPORT
+      ========================================== */}
+
+      {showPdfOptions && activeSection === 'backup' &&
+        createPortal(
+          <div className="profile-modal-overlay">
+
+            <form
+              className="profile-budget-modal category-modal"
+              onSubmit={handleCustomPdfExport}
+            >
+
+              <div className="profile-modal-heading">
+                <div>
+                  <h3>Custom PDF Report</h3>
+                  <p>Select a date range and the sections to include.</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="profile-modal-close"
+                  onClick={() => setShowPdfOptions(false)}
+                  aria-label="Close"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <label htmlFor="pdf-start-date">Start Date</label>
+              <input
+                id="pdf-start-date"
+                type="date"
+                value={pdfStartDate}
+                onChange={(event) => setPdfStartDate(event.target.value)}
+                max={pdfEndDate || undefined}
+              />
+
+              <label htmlFor="pdf-end-date">End Date</label>
+              <input
+                id="pdf-end-date"
+                type="date"
+                value={pdfEndDate}
+                onChange={(event) => setPdfEndDate(event.target.value)}
+                min={pdfStartDate || undefined}
+              />
+
+              <div className="profile-pdf-sections">
+                <strong>Report Sections</strong>
+
+                <label className="profile-restore-option">
+                  <input
+                    type="checkbox"
+                    checked={pdfIncludeSummary}
+                    onChange={(event) => setPdfIncludeSummary(event.target.checked)}
+                  />
+                  <span>
+                    <strong>Spending Summary</strong>
+                    <small>Total spending, transaction count and average.</small>
+                  </span>
+                </label>
+
+                <label className="profile-restore-option">
+                  <input
+                    type="checkbox"
+                    checked={pdfIncludeBudget}
+                    onChange={(event) => setPdfIncludeBudget(event.target.checked)}
+                  />
+                  <span>
+                    <strong>Budget Information</strong>
+                    <small>Monthly budget and report-period spending.</small>
+                  </span>
+                </label>
+
+                <label className="profile-restore-option">
+                  <input
+                    type="checkbox"
+                    checked={pdfIncludeCategories}
+                    onChange={(event) => setPdfIncludeCategories(event.target.checked)}
+                  />
+                  <span>
+                    <strong>Category Breakdown</strong>
+                    <small>Spending grouped by category.</small>
+                  </span>
+                </label>
+
+                <label className="profile-restore-option">
+                  <input
+                    type="checkbox"
+                    checked={pdfIncludeTransactions}
+                    onChange={(event) => setPdfIncludeTransactions(event.target.checked)}
+                  />
+                  <span>
+                    <strong>Transaction Details</strong>
+                    <small>Individual expense records.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div className="profile-modal-actions">
+                <button
+                  type="button"
+                  className="profile-modal-cancel"
+                  onClick={() => setShowPdfOptions(false)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="profile-modal-save"
+                >
+                  <Download size={17} />
+                  Generate PDF
+                </button>
+              </div>
+
+            </form>
+          </div>,
+          document.body
+        )
+      }
 
     </div>
   );
