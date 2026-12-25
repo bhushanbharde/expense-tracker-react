@@ -13,13 +13,13 @@ function PageHeader({ title, subtitle }) {
         )}
       </div>
 
-      <button
+      {/* <button
         type="button"
         className="header-icon-button"
         aria-label="Filters"
       >
         <SlidersHorizontal size={20} />
-      </button>
+      </button> */}
     </header>
   );
 }

@@ -579,3 +579,306 @@
     var(--bg-surface)
   );
 }
+
+/* ---------- Search and Filter ---------- */
+
+.transaction-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.transaction-search-row .transaction-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.transaction-filter-button {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.transaction-filter-button:active {
+  transform: scale(0.95);
+}
+
+/* ---------- Transaction Filter Modal ---------- */
+
+.transaction-filter-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px color-mix(
+    in srgb,
+    var(--brand-primary) 16%,
+    transparent
+  );
+  animation: confirm-dialog-in 220ms ease-out both;
+  border: 1px solid var(--border-default);
+}
+
+.transaction-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.transaction-filter-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.transaction-filter-header button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.transaction-filter-content {
+  padding: 24px;
+  overflow-y: auto;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.transaction-filter-actions {
+  display: flex;
+  gap: 12px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--border-default);
+}
+
+.transaction-filter-actions button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.transaction-filter-actions button:first-child {
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.transaction-filter-actions button:last-child {
+  border: 0;
+  background: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+@media (max-width: 600px) {
+  .transaction-filter-modal {
+    max-width: 100%;
+    max-height: 90vh;
+  }
+
+  .transaction-filter-header,
+  .transaction-filter-content,
+  .transaction-filter-actions {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+/* ---------- Filter Sections ---------- */
+
+.transaction-filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-bottom: 26px;
+}
+
+.transaction-filter-section:last-child {
+  margin-bottom: 0;
+}
+
+.transaction-filter-section h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.transaction-date-options,
+.transaction-category-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.transaction-date-options button,
+.transaction-category-options button {
+  min-height: 37px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.transaction-date-options button.active,
+.transaction-category-options button.active {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.transaction-custom-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.transaction-custom-dates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.transaction-custom-dates label {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.transaction-custom-dates input {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+/* ---------- Amount Range ---------- */
+
+.transaction-amount-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.transaction-amount-range > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.transaction-amount-range label {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.transaction-amount-range input {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* ---------- Sort Options ---------- */
+
+.transaction-sort-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.transaction-sort-options button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.transaction-sort-options button.active {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.transaction-filter-error {
+  margin: 0;
+  padding: 0 24px 12px;
+  color: var(--status-danger, #EF4444);
+  font-size: 12px;
+}
+
+.transaction-filter-button {
+  position: relative;
+}
+
+.transaction-filter-indicator {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary, #5B4CF5);
+}
+
+.transaction-clear-filters {
+  display: block;
+  margin-top: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--primary, #5B4CF5);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.transaction-clear-filters:hover {
+  color: var(--primary-dark, #3F31D6);
+}

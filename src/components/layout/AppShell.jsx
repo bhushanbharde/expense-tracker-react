@@ -9,6 +9,7 @@ import HomePage from '../../pages/HomePage';
 import ProfilePage from '../../pages/ProfilePage';
 import TransactionsPage from '../../pages/TransactionsPage';
 import SettingsPage from '../../pages/SettingsPage';
+import InsightsPage from '../../pages/InsightsPage';
 
 
 const THEME_KEY = 'expense-tracker:theme';
@@ -156,9 +157,9 @@ function AppShell() {
           )}
 
           {activePage === 'insights' && (
-            <div className="page-placeholder">
-              This page will be built in a later step.
-            </div>
+            <InsightsPage
+              onBack={() => setActivePage('home')}
+            />
           )}
 
           {activePage === 'settings' && (
