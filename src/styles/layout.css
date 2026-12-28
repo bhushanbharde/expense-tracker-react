@@ -444,3 +444,28 @@
     /* border-radius: 16px; */
   }
 }
+
+/* =========================================
+   EDGE-TO-EDGE MOBILE SCENIC HEADER
+========================================= */
+
+@media (max-width: 768px) {
+
+  .page-header--anime,
+  .page-header--ghibli {
+    width: 100%;
+
+    /* Extend background into status bar area */
+    margin-top: calc(-1 * env(safe-area-inset-top));
+
+    height: calc(23vh + env(safe-area-inset-top));
+    min-height: calc(190px + env(safe-area-inset-top));
+
+    /* Keep title below status bar */
+    padding-top: calc(28px + env(safe-area-inset-top));
+
+    background-position: center;
+    background-size: cover;
+  }
+
+}

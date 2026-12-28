@@ -8,6 +8,16 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  min-height: 100%;
+  background: var(--bg-page);
+}
+
+body {
+  margin: 0;
+}
+
 html {
   scroll-behavior: smooth;
   color-scheme: light;
