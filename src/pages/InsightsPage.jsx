@@ -82,7 +82,7 @@ function DoughnutChart({ breakdown, total, formatAmount }) {
                     cy={CHART_CENTER}
                     r={CHART_RADIUS}
                     fill="none"
-                    stroke="var(--bg-surface-secondary)"
+                    stroke="var(--bg-surface)"
                     strokeWidth={CHART_STROKE}
                 />
 

@@ -1,9 +1,15 @@
-import { SlidersHorizontal } from 'lucide-react';
 
-function PageHeader({ title, subtitle }) {
+function PageHeader({ title, subtitle, theme, page }) {
+  const hasScenicHeader = ['anime', 'ghibli'].includes(theme);
+
   return (
-    <header className="page-header">
-      <div>
+    <header
+      className={`page-header ${hasScenicHeader
+          ? `page-header--${theme} page-header--${page}`
+          : ''
+        }`}
+    >
+      <div className="page-header-content">
         <h1 className="heading-large">{title}</h1>
 
         {subtitle && (
@@ -12,14 +18,6 @@ function PageHeader({ title, subtitle }) {
           </p>
         )}
       </div>
-
-      {/* <button
-        type="button"
-        className="header-icon-button"
-        aria-label="Filters"
-      >
-        <SlidersHorizontal size={20} />
-      </button> */}
     </header>
   );
 }

@@ -1929,73 +1929,76 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
           EDIT BUDGET MODAL
       ========================================== */}
 
-      {budgetModalOpen && activeSection === 'budget' && (
-        <div className="profile-modal-overlay">
+      {budgetModalOpen && activeSection === 'budget' &&
+        createPortal(
+          <div className="profile-modal-overlay">
 
-          <form className="profile-budget-modal category-modal  " onSubmit={handleBudgetSave} >
+            <form className="profile-budget-modal category-modal  " onSubmit={handleBudgetSave} >
 
-            <div className="profile-modal-heading">
-              <div>
-                <h3>Edit Monthly Budget</h3>
-                <p>Set your spending limit for the month.</p>
+              <div className="profile-modal-heading">
+                <div>
+                  <h3>Edit Monthly Budget</h3>
+                  <p>Set your spending limit for the month.</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="profile-modal-close"
+                  onClick={() => setBudgetModalOpen(false)}
+                  aria-label="Close"
+                >
+                  <X size={20} />
+                </button>
               </div>
 
-              <button
-                type="button"
-                className="profile-modal-close"
-                onClick={() => setBudgetModalOpen(false)}
-                aria-label="Close"
-              >
-                <X size={20} />
-              </button>
-            </div>
+              <label htmlFor="profile-budget-input">
+                Monthly budget amount (₹)
+              </label>
 
-            <label htmlFor="profile-budget-input">
-              Monthly budget amount (₹)
-            </label>
+              <input
+                id="profile-budget-input"
+                type="number"
+                min="1"
+                step="1"
+                value={budgetInput}
+                onChange={(event) => {
+                  setBudgetInput(event.target.value);
+                  setBudgetError('');
+                }}
+                placeholder="Enter amount"
+                autoFocus
+              />
 
-            <input
-              id="profile-budget-input"
-              type="number"
-              min="1"
-              step="1"
-              value={budgetInput}
-              onChange={(event) => {
-                setBudgetInput(event.target.value);
-                setBudgetError('');
-              }}
-              placeholder="Enter amount"
-              autoFocus
-            />
+              {budgetError && (
+                <p className="profile-error" role="alert">
+                  {budgetError}
+                </p>
+              )}
 
-            {budgetError && (
-              <p className="profile-error" role="alert">
-                {budgetError}
-              </p>
-            )}
+              <div className="profile-modal-actions">
 
-            <div className="profile-modal-actions">
+                <button
+                  type="button"
+                  className="profile-modal-cancel"
+                  onClick={() => setBudgetModalOpen(false)}
+                >
+                  Cancel
+                </button>
 
-              <button
-                type="button"
-                className="profile-modal-cancel"
-                onClick={() => setBudgetModalOpen(false)}
-              >
-                Cancel
-              </button>
+                <button
+                  type="submit"
+                  className="profile-modal-save"
+                >
+                  Save Budget
+                </button>
 
-              <button
-                type="submit"
-                className="profile-modal-save"
-              >
-                Save Budget
-              </button>
+              </div>
 
-            </div>
-
-          </form>
-        </div>
-      )}
+            </form>
+          </div>,
+          document.body
+        )
+      }
 
 
       {/* ==========================================

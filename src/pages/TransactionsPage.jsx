@@ -368,7 +368,7 @@ export default function TransactionsPage() {
           </h3>
 
           <h1>
-            −{formatCurrency(selectedExpense.amount)}
+            {formatCurrency(selectedExpense.amount)}
           </h1>
 
           <span className="transaction-status">

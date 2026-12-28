@@ -8,60 +8,6 @@
 
 /* ---------- Welcome Header ---------- */
 
-.home-welcome {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.home-welcome-user {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.home-user-avatar {
-  width: 54px;
-  height: 54px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--brand-primary-soft);
-  color: var(--brand-primary);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.home-user-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.home-welcome-text {
-  min-width: 0;
-}
-
-.home-greeting {
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-  margin: 0 0 2px;
-}
-
-.home-welcome h2 {
-  color: var(--text-primary);
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 .home-greeting,
 .home-date,
 .home-section-heading p {
@@ -69,23 +15,6 @@
   font-size: 14px;
   line-height: 20px;
   margin: 0;
-}
-
-.home-month-label {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  padding: 10px 14px;
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.home-summary-card {
-  background: var(--brand-primary);
-  color: #FFFFFF;
-  border-radius: 20px;
-  padding: 26px;
 }
 
 .summary-card-top {
@@ -109,15 +38,6 @@
   color: #FFFFFF;
 }
 
-.summary-icon {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
 .summary-comparison {
   display: flex;
   align-items: center;
@@ -125,12 +45,6 @@
   margin-top: 20px;
   font-size: 13px;
   font-weight: 500;
-}
-
-.comparison-icon {
-  display: flex;
-  align-items: center;
-  color: #FFFFFF;
 }
 
 .comparison-muted {
@@ -223,8 +137,7 @@
   border-radius: 20px;
 }
 
-.budget-progress-fill,
-.category-progress-fill {
+.budget-progress-fill {
   height: 100%;
   background: var(--brand-primary);
   border-radius: inherit;
@@ -259,8 +172,6 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  /* background: var(--category-background, var(--brand-primary-soft));
-  color: var(--category-color, var(--brand-primary)); */
   color: var(--category-color);
   background: var(--category-background);
   border-radius: 13px;
@@ -411,14 +322,6 @@
     flex-direction: column;
   }
 
-  .home-month-label {
-    padding: 8px 12px;
-  }
-
-  .home-summary-card {
-    padding: 22px;
-  }
-
   .summary-card-top h1 {
     font-size: 28px;
     line-height: 36px;
@@ -446,14 +349,6 @@
   }
 }
 
-:root[data-theme="dark"] .category-icon,
-:root[data-theme="dark"] .transaction-icon {
-  background: color-mix(in srgb,
-      var(--category-color) 20%,
-      var(--bg-surface));
-}
-
-
 /* ========================================
    PERIOD SPENDING SUMMARY
 ======================================== */
@@ -464,14 +359,12 @@
   isolation: isolate;
   padding: 24px;
   border-radius: 22px;
-  background: linear-gradient(
-    125deg,
-    #5142e8 0%,
-    #7162f5 55%,
-    #9585ff 100%
-  );
+  background: linear-gradient(125deg,
+      var(--summary-gradient-start) 0%,
+      var(--summary-gradient-middle) 55%,
+      var(--summary-gradient-end) 100%);
   color: #ffffff;
-  box-shadow: 0 12px 30px rgba(81, 66, 232, 0.16);
+  box-shadow: 0 12px 30px var(--summary-shadow);
 }
 
 .summary-period-header,
@@ -514,10 +407,10 @@
 }
 
 .summary-period-tab.active {
-  background: #ffffff;
-  color: #5142e8;
+  background: var(--bg-surface);
+  color: var(--brand-primary);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(20, 20, 50, 0.12);
+  box-shadow: 0 2px 8px var(--shadow-color);
 }
 
 .summary-period-navigation {
@@ -684,7 +577,7 @@
   }
 
   .summary-period-tab {
-  width: 100%;
+    width: 100%;
 
     padding: 8px 13px;
     font-size: 12px;
@@ -719,4 +612,19 @@
   .home-insights-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Category and transaction icons - dark themes */
+
+:root[data-theme="purple"] .category-icon,
+:root[data-theme="purple"] .transaction-icon,
+:root[data-theme="blue"] .category-icon,
+:root[data-theme="blue"] .transaction-icon,
+:root[data-theme="graphite"] .category-icon,
+:root[data-theme="graphite"] .transaction-icon,
+:root[data-theme="green"] .category-icon,
+:root[data-theme="green"] .transaction-icon {
+  background: color-mix(in srgb,
+      var(--category-color) 20%,
+      var(--bg-surface));
 }

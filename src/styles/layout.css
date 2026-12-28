@@ -8,11 +8,15 @@
   background: var(--bg-page);
 }
 
-.main-content {
+.main-layout {
   flex: 1;
   min-width: 0;
   margin-left: 250px;
-  padding: 32px;
+}
+
+.main-content {
+  min-width: 0;
+  padding: 0 32px 32px;
 }
 
 .page-content {
@@ -79,7 +83,7 @@
   text-align: left;
   font-size: 14px;
   font-weight: 500;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .nav-item:hover,
@@ -107,6 +111,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding: 32px 32px 0;
 }
 
 .page-subtitle {
@@ -149,6 +154,13 @@
   display: none;
 }
 
+.bottom-nav-item:active {
+  background: color-mix(in srgb,
+      var(--brand-primary) 10%,
+      var(--bg-surface));
+  border-radius: 10px;
+}
+
 /* ========================================
    RESPONSIVE
 ======================================== */
@@ -160,7 +172,15 @@
 
   .main-content {
     margin-left: 0;
-    padding: 24px 18px 100px;
+    padding: 0 18px 100px;
+  }
+
+  .main-layout {
+    margin-left: 0;
+  }
+
+  .page-header {
+    padding: 24px 18px 0;
   }
 
   .page-content {
@@ -195,5 +215,220 @@
 
   .bottom-nav-item.active {
     color: var(--brand-primary);
+  }
+
+  .bottom-nav-item.active .bottom-nav-icon {
+    color: var(--brand-primary);
+  }
+
+  .page-header--anime,
+  .page-header--ghibli {
+    min-height: 145px;
+    padding: 22px 18px;
+    background-position: center;
+  }
+}
+
+
+/* =========================================
+   SCENIC PAGE HEADERS
+   Anime Dream & Studio Ghibli
+========================================= */
+
+.page-header--anime,
+.page-header--ghibli {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 220px;
+  padding: 36px 48px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  isolation: isolate;
+}
+
+/* Soft image blending */
+
+.page-header--anime::before,
+.page-header--ghibli::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(249, 247, 252, 0.78) 0%,
+    rgba(249, 247, 252, 0.45) 35%,
+    rgba(249, 247, 252, 0.08) 75%,
+    transparent 100%
+  );
+}
+
+/* Bottom fade into page background */
+
+.page-header--anime::after,
+.page-header--ghibli::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 55%,
+    var(--bg-page) 100%
+  );
+}
+
+/* Header content */
+
+.page-header-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Anime typography */
+
+.page-header--anime .heading-large {
+  color: #1F1937;
+  text-shadow: none;
+}
+
+.page-header--anime .page-subtitle {
+  color: #746B87;
+  text-shadow: none;
+}
+
+/* Ghibli typography */
+
+.page-header--ghibli .heading-large {
+  color: #29382F;
+  text-shadow: none;
+}
+
+.page-header--ghibli .page-subtitle {
+  color: #657568;
+  text-shadow: none;
+}
+
+
+/* =========================================
+   ANIME DREAM BACKGROUNDS
+========================================= */
+
+.page-header--anime.page-header--transactions {
+  background-image: url('/images/theme-headers/anime-transactions.jpg');
+}
+
+.page-header--anime.page-header--profile {
+  background-image: url('/images/theme-headers/anime-profile.jpg');
+}
+
+.page-header--anime.page-header--insights {
+  background-image: url('/images/theme-headers/anime-insights.jpg');
+}
+
+.page-header--anime.page-header--settings {
+  background-image: url('/images/theme-headers/anime-settings.png');
+}
+
+
+/* =========================================
+   STUDIO GHIBLI BACKGROUNDS
+========================================= */
+
+.page-header--ghibli.page-header--transactions {
+  background-image: url('/images/theme-headers/ghibli-transactions.jpg');
+}
+
+.page-header--ghibli.page-header--profile {
+  background-image: url('/images/theme-headers/ghibli-profile.jpg');
+}
+
+.page-header--ghibli.page-header--insights {
+  background-image: url('/images/theme-headers/ghibli-insights.jpg');
+}
+
+.page-header--ghibli.page-header--settings {
+  background-image: url('/images/theme-headers/ghibli-settings.png');
+  background-position: center 55%;
+}
+
+
+/* =========================================
+   SCENIC PAGE CONTENT CARD
+========================================= */
+
+.page-header--anime + .main-content,
+.page-header--ghibli + .main-content {
+  padding-top: 0;
+}
+
+.page-header--anime + .main-content .page-content,
+.page-header--ghibli + .main-content .page-content {
+  position: relative;
+  z-index: 2;
+  margin-top: -18px;
+  padding: 28px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  box-shadow: 0 8px 28px var(--shadow-color, rgba(0, 0, 0, 0.08));
+}
+
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+
+  .page-header--anime,
+  .page-header--ghibli {
+    min-height: 180px;
+    padding: 28px 24px;
+    background-position: center;
+  }
+
+  .page-header-content {
+    max-width: 85%;
+  }
+
+  .page-header--anime + .main-content .page-content,
+  .page-header--ghibli + .main-content .page-content {
+    margin-top: -14px;
+    padding: 18px;
+    border-radius: 18px;
+  }
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 480px) {
+
+  .page-header--anime,
+  .page-header--ghibli {
+    min-height: 155px;
+    padding: 22px 18px;
+    background-position: center;
+  }
+
+  .page-header-content {
+    max-width: 100%;
+  }
+
+  .page-header--anime + .main-content .page-content,
+  .page-header--ghibli + .main-content .page-content {
+    padding: 16px;
+    border-radius: 16px;
   }
 }

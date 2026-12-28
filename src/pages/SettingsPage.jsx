@@ -5,10 +5,25 @@ import {
   Download,
   Check,
   Sun,
-  Moon
+  Moon,
+  Waves,
+  Circle,
+  Leaf,
+  Sparkles
 } from 'lucide-react';
 
 import './SettingsPage.css';
+
+const THEME_OPTIONS = [
+  { id: 'light', label: 'Light', Icon: Sun },
+  { id: 'purple', label: 'Deep Purple', Icon: Moon },
+  { id: 'blue', label: 'Ocean Blue', Icon: Waves },
+  { id: 'graphite', label: 'Graphite Dark', Icon: Circle },
+  { id: 'zen', label: 'Zen White', Icon: Sparkles },
+  { id: 'green', label: 'Forest Green', Icon: Leaf },
+  { id: 'anime', label: 'Anime Dream', Icon: Sparkles },
+  { id: 'ghibli', label: 'Studio Ghibli', Icon: Leaf }
+];
 
 function SettingsPage({
   installPrompt,
@@ -61,31 +76,21 @@ function SettingsPage({
           </div>
 
           <div className="settings-theme-options">
-            <button
-              type="button"
-              className={`settings-theme-button ${
-                theme === 'light' ? 'active' : ''
-              }`}
-              onClick={() => onThemeChange('light')}
-              aria-pressed={theme === 'light'}
-            >
-              <Sun size={17} />
-              Light
-              {theme === 'light' && <Check size={16} />}
-            </button>
-
-            <button
-              type="button"
-              className={`settings-theme-button ${
-                theme === 'dark' ? 'active' : ''
-              }`}
-              onClick={() => onThemeChange('dark')}
-              aria-pressed={theme === 'dark'}
-            >
-              <Moon size={17} />
-              Dark
-              {theme === 'dark' && <Check size={16} />}
-            </button>
+            {THEME_OPTIONS.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`settings-theme-button ${
+                  theme === id ? 'active' : ''
+                }`}
+                onClick={() => onThemeChange(id)}
+                aria-pressed={theme === id}
+              >
+                <Icon size={17} />
+                <span>{label}</span>
+                {theme === id && <Check size={16} />}
+              </button>
+            ))}
           </div>
         </div>
       </section>

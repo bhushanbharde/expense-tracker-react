@@ -14,7 +14,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-html[data-theme="dark"] {
+/* Dark themes */
+html[data-theme="purple"],
+html[data-theme="blue"],
+html[data-theme="graphite"],
+html[data-theme="green"] {
   color-scheme: dark;
 }
 

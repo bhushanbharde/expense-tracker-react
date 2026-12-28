@@ -80,7 +80,7 @@
 .transaction-filters button.active {
   border-color: var(--brand-primary);
   background: var(--brand-primary);
-  color: #FFFFFF;
+  color: var(--text-inverse);
 }
 
 /* ---------- Spending Summary ---------- */
@@ -207,8 +207,6 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  /* background: var(--category-background, var(--brand-primary-soft));
-  color: var(--category-color, var(--brand-primary)); */
   color: var(--category-color);
   background: var(--category-background);
 }
@@ -401,7 +399,7 @@
   border: 0;
   border-radius: 13px;
   background: var(--brand-primary);
-  color: #FFFFFF;
+  color: var(--text-inverse);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -486,7 +484,11 @@
 }
 
 .transaction-history-item:active {
-  background: var(--brand-primary-soft);
+  background: color-mix(
+    in srgb,
+    var(--brand-primary) 9%,
+    var(--bg-surface)
+  );
 }
 
 /* Icon buttons */
@@ -571,8 +573,16 @@
 
 /* ---------- Dark Theme Category Icons ---------- */
 
-:root[data-theme="dark"] .transaction-history-icon,
-:root[data-theme="dark"] .transaction-detail-icon {
+/* ---------- Dark Theme Category Icons ---------- */
+
+:root[data-theme="purple"] .transaction-history-icon,
+:root[data-theme="purple"] .transaction-detail-icon,
+:root[data-theme="blue"] .transaction-history-icon,
+:root[data-theme="blue"] .transaction-detail-icon,
+:root[data-theme="graphite"] .transaction-history-icon,
+:root[data-theme="graphite"] .transaction-detail-icon,
+:root[data-theme="green"] .transaction-history-icon,
+:root[data-theme="green"] .transaction-detail-icon {
   background: color-mix(
     in srgb,
     var(--category-color, var(--brand-primary)) 20%,
@@ -691,7 +701,7 @@
 .transaction-filter-actions button:last-child {
   border: 0;
   background: var(--brand-primary);
-  color: #FFFFFF;
+  color: var(--text-inverse);
 }
 
 @media (max-width: 600px) {
@@ -863,7 +873,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--primary, #5B4CF5);
+  background: var(--brand-primary, #5B4CF5);
 }
 
 .transaction-clear-filters {
@@ -872,13 +882,9 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--primary, #5B4CF5);
+  color: var(--brand-primary, #5B4CF5);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
-}
-
-.transaction-clear-filters:hover {
-  color: var(--primary-dark, #3F31D6);
 }

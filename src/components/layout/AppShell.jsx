@@ -14,6 +14,48 @@ import InsightsPage from '../../pages/InsightsPage';
 
 const THEME_KEY = 'expense-tracker:theme';
 
+const VALID_THEMES = [
+  'light',
+  'purple',
+  'blue',
+  'graphite',
+  'zen',
+  'green',
+  'anime',
+  'ghibli'
+];
+
+const THEME_COLORS = {
+  light: '#F6F7FB',
+  purple: '#171020',
+  blue: '#0D1726',
+  graphite: '#181818',
+  zen: '#F7F2EB',
+  green: '#101C17',
+  anime: '#F9F7FC',
+  ghibli: '#F7F5EC'
+};
+
+// Support previously saved theme preferences.
+function normalizeTheme(savedTheme) {
+  if (savedTheme === 'dark') {
+    return 'purple';
+  }
+
+  return VALID_THEMES.includes(savedTheme)
+    ? savedTheme
+    : 'light';
+}
+
+function getInitialTheme() {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  const initialTheme = normalizeTheme(savedTheme);
+
+  document.documentElement.dataset.theme = initialTheme;
+
+  return initialTheme;
+}
+
 const pageDetails = {
   home: {
     title: 'Overview',
@@ -43,14 +85,7 @@ function AppShell() {
 
   const currentPage = pageDetails[activePage];
 
-  const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
-
-    document.documentElement.dataset.theme = initialTheme;
-
-    return initialTheme;
-  });
+  const [theme, setTheme] = useState(getInitialTheme);
 
   const [installPrompt, setInstallPrompt] = useState(null);
 
@@ -59,9 +94,10 @@ function AppShell() {
     window.navigator.standalone === true
   ));
 
-  // Persist and apply theme globally.
+  // Apply and persist the selected theme globally.
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+
     localStorage.setItem(THEME_KEY, theme);
 
     const themeColor = document.querySelector(
@@ -71,10 +107,15 @@ function AppShell() {
     if (themeColor) {
       themeColor.setAttribute(
         'content',
-        theme === 'dark' ? '#141432' : '#F6F7FB'
+        THEME_COLORS[theme]
       );
     }
   }, [theme]);
+
+  // Handle theme changes and normalize legacy identifiers.
+  function handleThemeChange(nextTheme) {
+    setTheme(normalizeTheme(nextTheme));
+  }
 
   // PWA installation handling.
   useEffect(() => {
@@ -119,61 +160,71 @@ function AppShell() {
         onNavigate={setActivePage}
       />
 
-      <main className="main-content">
 
+      <div className="main-layout">
+
+        {/* Full-width page header */}
         {activePage !== 'home' && (
           <PageHeader
             title={currentPage.title}
             subtitle={currentPage.subtitle}
+            theme={theme}
+            page={activePage}
           />
         )}
 
-        <section key={activePage} className="page-content">
+        {/* Main page content */}
+        <main className="main-content">
 
-          {activePage === 'home' && (
-            <HomePage
-              onNavigate={setActivePage}
-              onOpenBudget={() => {
-                setProfileSection('budget');
-                setActivePage('profile');
-              }}
-              onOpenCategories={() => {
-                setProfileSection('categories');
-                setActivePage('profile');
-              }}
-            />
-          )}
+          <section key={activePage} className="page-content">
 
-          {activePage === 'transactions' && (
-            <TransactionsPage />
-          )}
+            {activePage === 'home' && (
+              <HomePage
+                onNavigate={setActivePage}
+                onOpenBudget={() => {
+                  setProfileSection('budget');
+                  setActivePage('profile');
+                }}
+                onOpenCategories={() => {
+                  setProfileSection('categories');
+                  setActivePage('profile');
+                }}
+              />
+            )}
 
-          {activePage === 'profile' && (
-            <ProfilePage
-              theme={theme}
-              onThemeChange={setTheme}
-              initialSection={profileSection}
-            />
-          )}
+            {activePage === 'transactions' && (
+              <TransactionsPage />
+            )}
 
-          {activePage === 'insights' && (
-            <InsightsPage
-              onBack={() => setActivePage('home')}
-            />
-          )}
+            {activePage === 'profile' && (
+              <ProfilePage
+                theme={theme}
+                onThemeChange={handleThemeChange}
+                initialSection={profileSection}
+              />
+            )}
 
-          {activePage === 'settings' && (
-            <SettingsPage
-              installPrompt={installPrompt}
-              isAppInstalled={isAppInstalled}
-              theme={theme}
-              onThemeChange={setTheme}
-            />
-          )}
+            {activePage === 'insights' && (
+              <InsightsPage
+                onBack={() => setActivePage('home')}
+              />
+            )}
 
-        </section>
+            {activePage === 'settings' && (
+              <SettingsPage
+                installPrompt={installPrompt}
+                isAppInstalled={isAppInstalled}
+                theme={theme}
+                onThemeChange={handleThemeChange}
+              />
+            )}
 
-      </main>
+          </section>
+
+        </main>
+
+      </div>
+
 
       <BottomNav
         activePage={activePage}
