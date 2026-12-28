@@ -161,75 +161,6 @@
   border-radius: 10px;
 }
 
-/* ========================================
-   RESPONSIVE
-======================================== */
-
-@media (max-width: 768px) {
-  .sidebar {
-    display: none;
-  }
-
-  .main-content {
-    margin-left: 0;
-    padding: 0px 18px 100px;
-    /* margin-top: -60px; */
-  }
-
-  .main-layout {
-    margin-left: 0;
-  }
-
-  .page-header {
-    padding: 24px 18px 0;
-  }
-
-  .page-content {
-    margin-top: 32px;
-  }
-
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
-    background: var(--bg-surface);
-    border-top: 1px solid var(--border-default);
-    z-index: 20;
-  }
-
-  .bottom-nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 0;
-    font-size: 12px;
-  }
-
-  .bottom-nav-item.active {
-    color: var(--brand-primary);
-  }
-
-  .bottom-nav-item.active .bottom-nav-icon {
-    color: var(--brand-primary);
-  }
-
-  .page-header--anime,
-  .page-header--ghibli {
-    min-height: 145px;
-    padding: 22px 18px;
-    background-position: center;
-  }
-}
-
 
 /* =========================================
    SCENIC PAGE HEADERS
@@ -279,7 +210,7 @@
   z-index: 0;
   pointer-events: none;
   background: linear-gradient(to bottom,
-      transparent 40%,
+      transparent 50%,
       var(--bg-surface) 90%,
       var(--bg-surface) 100%);
 }
@@ -338,7 +269,7 @@
 }
 
 .page-header--anime.page-header--settings {
-  background-image: url('/images/theme-headers/anime-settings.png');
+  background-image: url('/images/theme-headers/anime-settings.jpg');
 }
 
 
@@ -359,7 +290,7 @@
 }
 
 .page-header--ghibli.page-header--settings {
-  background-image: url('/images/theme-headers/ghibli-settings.png');
+  background-image: url('/images/theme-headers/ghibli-settings.jpg');
   background-position: center 55%;
 }
 
@@ -377,7 +308,7 @@
 .page-header--ghibli+.main-content .page-content {
   position: relative;
   z-index: 2;
-  margin-top: -18px;
+  margin-top: -40px;
   padding: 28px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
@@ -391,19 +322,85 @@
 ========================================= */
 
 @media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 0px 18px 100px;
+    /* margin-top: -60px; */
+  }
+
+  .main-layout {
+    margin-left: 0;
+  }
+
+  .page-header {
+    margin-top: 50px;
+    padding: 24px 18px 0;
+  }
+
+  .page-content {
+    /* margin-top: 70px; */
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-default);
+    z-index: 20;
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    font-size: 12px;
+  }
+
+  .bottom-nav-item.active {
+    color: var(--brand-primary);
+  }
+
+  .bottom-nav-item.active .bottom-nav-icon {
+    color: var(--brand-primary);
+  }
+
+  .page-header--anime,
+  .page-header--ghibli {
+    min-height: 145px;
+    padding: 22px 18px;
+    background-position: center;
+  }
 
   .page-header--anime,
   .page-header--ghibli {
     height: 23vh;
     min-height: 190px;
     max-height: 260px;
-    padding: 28px 24px;
+    /* padding: 28px 24px; */
     background-position: center;
   }
 
   .page-header-content {
     max-width: 85%;
-    /* margin-top: -40px; */
+    /* background: rgba(256, 256, 256, 0.3); */
+    /* backdrop-filter: blur(4px); */
+    padding: 16px;
+    border-radius: 18px;
   }
 
   .page-header--anime+.main-content .page-content,
@@ -415,42 +412,10 @@
 
   .page-header--anime .page-header-content,
   .page-header--ghibli .page-header-content {
-    margin-top: -20px; 
-  }
-}
-
-
-/* =========================================
-   MOBILE RESPONSIVENESS
-========================================= */
-
-@media (max-width: 480px) {
-
-  .page-header--anime,
-  .page-header--ghibli {
-    height: 21vh;
-    min-height: 165px;
-    max-height: 220px;
-    padding: 22px 18px;
+    margin-top: 80px;
   }
 
-  .page-header-content {
-    max-width: 100%;
-  }
-
-  .page-header--anime+.main-content .page-content,
-  .page-header--ghibli+.main-content .page-content {
-    padding: 16px;
-    /* border-radius: 16px; */
-  }
-}
-
-/* =========================================
-   EDGE-TO-EDGE MOBILE SCENIC HEADER
-========================================= */
-
-@media (max-width: 768px) {
-
+  /* EDGE-TO-EDGE MOBILE SCENIC HEADER */
   .page-header--anime,
   .page-header--ghibli {
     width: 100%;
@@ -467,5 +432,29 @@
     background-position: center;
     background-size: cover;
   }
+}
 
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 480px) {
+
+  .page-header--anime,
+  .page-header--ghibli {
+    height: 32vh;
+    min-height: 220px;
+    max-height: 300px;
+  }
+
+  .page-header-content {
+    max-width: 100%;
+  }
+
+  .page-header--anime+.main-content .page-content,
+  .page-header--ghibli+.main-content .page-content {
+    padding: 16px;
+    /* border-radius: 16px; */
+  }
 }
