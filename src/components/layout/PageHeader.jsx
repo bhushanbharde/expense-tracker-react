@@ -1,6 +1,6 @@
 
 function PageHeader({ title, subtitle, theme, page }) {
-  const hasScenicHeader = ['anime', 'ghibli'].includes(theme);
+  const hasScenicHeader = ['anime', 'ghibli', 'onepiece'].includes(theme);
 
   return (
     <header

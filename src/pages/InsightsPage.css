@@ -17,16 +17,17 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  padding: 4px;
+  /* padding: 4px; */
   background: var(--bg-surface);
   border-radius: 16px;
+  border: 1px solid var(--border-default);
 }
 
 .insights-period-filter button {
   min-height: 40px;
   padding: 8px 12px;
   border: none;
-  border-radius: 12px;
+  border-radius: 16px;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;

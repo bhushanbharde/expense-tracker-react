@@ -1,5 +1,3 @@
-
-
 import {
   ArrowDownRight,
   Plus,
@@ -13,6 +11,8 @@ import {
   ChevronLeft,
   Trash2,
   UserRound,
+  Compass,
+  Ship,
 } from 'lucide-react';
 
 import './HomePage.css';
@@ -99,7 +99,7 @@ function getDynamicCategoryIcon(categoryName, customCategories) {
 
 // ---------- Home Page ----------
 
-export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories }) {
+export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, theme }) {
 
   const [isExpenseFormOpen, setIsExpenseFormOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState(null);
@@ -547,7 +547,15 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories })
             onClick={openAddExpense}
           >
             <span className="quick-action-icon">
-              <Plus size={20} />
+              {theme === 'onepiece' ? (
+                <img
+                  src="/images/theme-icons/anchor.png"
+                  alt=""
+                  className="theme-custom-icon"
+                />
+              ) : (
+                <Plus size={20} />
+              )}
             </span>
             <span>Add expense</span>
           </button>
@@ -558,7 +566,15 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories })
             onClick={onOpenBudget}
           >
             <span className="quick-action-icon">
-              <Wallet size={20} />
+              {theme === 'onepiece' ? (
+                <img
+                  src="/images/theme-icons/treasure-chest.png"
+                  alt=""
+                  className="theme-custom-icon"
+                />
+              ) : (
+                <Wallet size={20} />
+              )}
             </span>
             <span>Budgets</span>
           </button>
@@ -569,7 +585,15 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories })
             onClick={onOpenCategories}
           >
             <span className="quick-action-icon">
-              <ShoppingBag size={20} />
+              {theme === 'onepiece' ? (
+                <img
+                  src="/images/theme-icons/compass.png"
+                  alt=""
+                  className="theme-custom-icon"
+                />
+              ) : (
+                <ShoppingBag size={20} />
+              )}
             </span>
             <span>Categories</span>
           </button>

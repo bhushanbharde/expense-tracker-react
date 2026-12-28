@@ -238,13 +238,17 @@
 }
 
 .quick-action-icon {
-  width: 38px;
-  height: 38px;
+  width: 80px;
+  height: 80px;
   display: grid;
   place-items: center;
   border-radius: 12px;
   background: var(--brand-primary-soft);
   color: var(--brand-primary);
+}
+
+:root[data-theme="onepiece"] .quick-action-icon {
+  background: none;
 }
 
 .home-transaction-item {
@@ -628,4 +632,74 @@
   background: color-mix(in srgb,
       var(--category-color) 20%,
       var(--bg-surface));
+}
+
+/* ========================================
+   GRAND LINE ADVENTURE – HOME SUMMARY
+======================================== */
+
+:root[data-theme="onepiece"] .home-summary-card {
+  background: linear-gradient(
+    125deg,
+    #087EBA 0%,
+    #086A9D 55%,
+    #17324D 100%
+  );
+
+  border: 1px solid rgba(245, 184, 46, 0.35);
+  box-shadow: 0 12px 30px rgba(8, 126, 186, 0.22);
+}
+
+:root[data-theme="onepiece"] .summary-decoration {
+  border-color: rgba(245, 184, 46, 0.2);
+}
+
+:root[data-theme="onepiece"] .summary-decoration-one {
+  background: rgba(245, 184, 46, 0.09);
+}
+
+:root[data-theme="onepiece"] .summary-decoration-two {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ========================================
+   GRAND LINE ADVENTURE – QUICK ACTIONS
+======================================== */
+
+:root[data-theme="onepiece"] .quick-action-item {
+  background: #FFFCF5;
+  border-color: #EAD9B9;
+}
+
+:root[data-theme="onepiece"] .budget-progress-fill {
+  background: linear-gradient(
+    90deg,
+    #087EBA 0%,
+    #18B6A4 65%,
+    #F5B82E 100%
+  );
+}
+
+/* ========================================
+   GRAND LINE ADVENTURE – SPENDING INSIGHTS
+======================================== */
+
+:root[data-theme="onepiece"] .home-insight-card {
+  background: #FFF8EB;
+  border-color: #EAD9B9;
+}
+
+:root[data-theme="onepiece"] .insight-card-amount {
+  color: #087EBA;
+}
+
+:root[data-theme="onepiece"] .insight-card-value {
+  color: #17324D;
+}
+
+.theme-custom-icon {
+  width: 90px;
+  height: auto;
+  object-fit: contain;
+  /* display: block; */
 }

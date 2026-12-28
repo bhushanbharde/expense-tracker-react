@@ -9,7 +9,8 @@ import {
   Waves,
   Circle,
   Leaf,
-  Sparkles
+  Sparkles,
+  Compass
 } from 'lucide-react';
 
 import './SettingsPage.css';
@@ -22,7 +23,8 @@ const THEME_OPTIONS = [
   { id: 'zen', label: 'Zen White', Icon: Sparkles },
   { id: 'green', label: 'Forest Green', Icon: Leaf },
   { id: 'anime', label: 'Anime Dream', Icon: Sparkles },
-  { id: 'ghibli', label: 'Studio Ghibli', Icon: Leaf }
+  { id: 'ghibli', label: 'Studio Ghibli', Icon: Leaf },
+  { id: 'onepiece', label: 'One Piece', Icon: Compass }
 ];
 
 function SettingsPage({

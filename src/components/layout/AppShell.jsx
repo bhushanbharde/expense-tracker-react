@@ -22,7 +22,8 @@ const VALID_THEMES = [
   'zen',
   'green',
   'anime',
-  'ghibli'
+  'ghibli',
+  'onepiece'
 ];
 
 const THEME_COLORS = {
@@ -33,7 +34,8 @@ const THEME_COLORS = {
   zen: '#F7F2EB',
   green: '#101C17',
   anime: '#F9F7FC',
-  ghibli: '#F7F5EC'
+  ghibli: '#F7F5EC',
+  onepiece: '#FFF8EB',
 };
 
 // Support previously saved theme preferences.
@@ -180,6 +182,7 @@ function AppShell() {
 
             {activePage === 'home' && (
               <HomePage
+                theme={theme}
                 onNavigate={setActivePage}
                 onOpenBudget={() => {
                   setProfileSection('budget');

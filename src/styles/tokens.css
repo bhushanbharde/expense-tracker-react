@@ -292,38 +292,47 @@
    ANIME DREAM
 ======================================== */
 
+
 :root[data-theme="anime"] {
   color-scheme: light;
 
-  --brand-primary: #7C3AED;
-  --brand-primary-dark: #6D28D9;
-  --brand-primary-soft: #EDE9FE;
-  --brand-accent: #EC4899;
+/* Primary brand */
+--brand-primary: #FF1685;
+--brand-primary-dark: #DB006B;
+--brand-primary-soft: #FFE0EF;
+--brand-accent: #7B2CFF;
 
-  --bg-page: #F9F7FC;
+  /* Backgrounds */
+  --bg-page: #FFF0F8;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #F3EFFB;
-  --bg-dark: #24143D;
+  --bg-surface-muted: #FCE1F2;
+  --bg-dark: #21164D;
 
-  --text-primary: #1F1937;
-  --text-secondary: #746B87;
+  /* Typography */
+  --text-primary: #21164D;
+  --text-secondary: #705A91;
   --text-inverse: #FFFFFF;
 
-  --border-default: #E8DFF5;
+  /* Borders */
+  --border-default: #F3C5E3;
 
-  --status-success: #16A36A;
-  --status-danger: #E54878;
-  --status-warning: #E9A23B;
+  /* Status */
+  --status-success: #00A878;
+  --status-danger: #F04470;
+  --status-warning: #E9A900;
 
-  --overlay-bg: rgba(35, 20, 55, 0.55);
-  --shadow-color: rgba(75, 45, 115, 0.14);
-  --progress-track: #E9E1F5;
+  /* Effects */
+  --overlay-bg: rgba(33, 22, 77, 0.62);
+  --shadow-color: rgba(123, 44, 255, 0.18);
+  --progress-track: #EADCFB;
 
-  --summary-gradient-start: #7650D8;
-  --summary-gradient-middle: #9568E8;
-  --summary-gradient-end: #D18ACD;
-  --summary-shadow: rgba(124, 58, 237, 0.18);
+  /* Summary gradient */
+--summary-gradient-start: #FF1685;
+--summary-gradient-middle: #E52BCE;
+--summary-gradient-end: #7B2CFF;
+--summary-shadow: rgba(255, 22, 133, 0.25);
 }
+
 
 /* ========================================
    STUDIO GHIBLI
@@ -360,4 +369,38 @@
   --summary-gradient-middle: #83A68A;
   --summary-gradient-end: #B4B98B;
   --summary-shadow: rgba(83, 126, 91, 0.18);
+}
+
+:root[data-theme="onepiece"] {
+  color-scheme: light;
+
+  --brand-primary: #087EBA;
+  --brand-primary-dark: #056494;
+  --brand-primary-soft: #DDF3FF;
+  --brand-accent: #E63946;
+
+  --bg-page: #FFF8EB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #FFF0D4;
+  --bg-dark: #17324D;
+
+  --text-primary: #17324D;
+  --text-secondary: #64778A;
+  --text-inverse: #FFFFFF;
+
+  --border-default: #EAD9B9;
+
+  --status-success: #18A879;
+  --status-danger: #E63946;
+  --status-warning: #EBAE24;
+
+  --overlay-bg: rgba(23, 50, 77, 0.58);
+  --shadow-color: rgba(8, 126, 186, 0.14);
+
+  --progress-track: #E6EAF0;
+
+  --summary-gradient-start: #087EBA;
+  --summary-gradient-middle: #18B6A4;
+  --summary-gradient-end: #F5B82E;
+  --summary-shadow: rgba(8, 126, 186, 0.22);
 }

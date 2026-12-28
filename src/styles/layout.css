@@ -412,7 +412,7 @@
 
   .page-header--anime .page-header-content,
   .page-header--ghibli .page-header-content {
-    margin-top: 80px;
+    margin-top: 70px;
   }
 
   /* EDGE-TO-EDGE MOBILE SCENIC HEADER */
@@ -454,7 +454,142 @@
 
   .page-header--anime+.main-content .page-content,
   .page-header--ghibli+.main-content .page-content {
-    padding: 16px;
+    padding: 18px;
     /* border-radius: 16px; */
   }
+}
+
+/* =========================================
+   GRAND LINE ADVENTURE – SCENIC HEADERS
+========================================= */
+
+.page-header--onepiece {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 25vh;
+  min-height: 240px;
+  max-height: 340px;
+  padding: 36px 48px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  isolation: isolate;
+}
+
+/* Image overlay */
+.page-header--onepiece::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 235, 0.82) 0%,
+    rgba(255, 248, 235, 0.55) 35%,
+    rgba(255, 248, 235, 0.08) 75%,
+    transparent 100%
+  );
+}
+
+/* Bottom fade */
+.page-header--onepiece::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 50%,
+    var(--bg-surface) 100%
+  );
+}
+
+/* Header typography */
+.page-header--onepiece .heading-large {
+  color: #17324D;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.4);
+}
+
+.page-header--onepiece .page-subtitle {
+  color: #294E69;
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* Scenic page content card */
+.page-header--onepiece + .main-content {
+  padding-top: 0;
+}
+
+.page-header--onepiece + .main-content .page-content {
+  position: relative;
+  z-index: 2;
+  margin-top: -40px;
+  padding: 28px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  box-shadow: 0 8px 28px var(--shadow-color);
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .page-header--onepiece {
+    height: calc(23vh + env(safe-area-inset-top));
+    min-height: calc(190px + env(safe-area-inset-top));
+    max-height: 280px;
+    padding: calc(28px + env(safe-area-inset-top)) 18px 22px;
+    margin-top: calc(-1 * env(safe-area-inset-top));
+    background-position: center;
+  }
+
+  .page-header--onepiece .page-header-content {
+    max-width: 85%;
+    padding: 16px;
+    margin-top: 70px;
+    border-radius: 18px;
+  }
+
+  .page-header--onepiece + .main-content .page-content {
+    margin-top: -50px;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header--onepiece {
+    height: 32vh;
+    min-height: 220px;
+    max-height: 300px;
+  }
+
+  .page-header--onepiece .page-header-content {
+    max-width: 100%;
+  }
+}
+
+/* =========================================
+   GRAND LINE ADVENTURE BACKGROUNDS
+========================================= */
+
+.page-header--onepiece.page-header--transactions {
+  background-image: url('/images/theme-headers/onepiece-transactions.jpg');
+}
+
+.page-header--onepiece.page-header--profile {
+  background-image: url('/images/theme-headers/onepiece-profile.jpg');
+}
+
+.page-header--onepiece.page-header--insights {
+  background-image: url('/images/theme-headers/onepiece-insights.jpg');
+}
+
+.page-header--onepiece.page-header--settings {
+  background-image: url('/images/theme-headers/onepiece-settings.jpg');
 }
