@@ -172,7 +172,8 @@
 
   .main-content {
     margin-left: 0;
-    padding: 0 18px 100px;
+    padding: 0px 18px 100px;
+    /* margin-top: -60px; */
   }
 
   .main-layout {
@@ -241,7 +242,9 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 220px;
+  height: 25vh;
+  min-height: 240px;
+  max-height: 340px;
   padding: 36px 48px;
   overflow: hidden;
   background-size: cover;
@@ -259,13 +262,11 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(249, 247, 252, 0.78) 0%,
-    rgba(249, 247, 252, 0.45) 35%,
-    rgba(249, 247, 252, 0.08) 75%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(249, 247, 252, 0.38) 0%,
+      rgba(249, 247, 252, 0.20) 35%,
+      rgba(249, 247, 252, 0.04) 75%,
+      transparent 100%);
 }
 
 /* Bottom fade into page background */
@@ -277,11 +278,10 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 55%,
-    var(--bg-page) 100%
-  );
+  background: linear-gradient(to bottom,
+      transparent 40%,
+      var(--bg-surface) 90%,
+      var(--bg-surface) 100%);
 }
 
 /* Header content */
@@ -293,28 +293,31 @@
   max-width: 560px;
 }
 
-/* Anime typography */
+/* Header typography */
 
 .page-header--anime .heading-large {
   color: #1F1937;
-  text-shadow: none;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.25);
 }
 
 .page-header--anime .page-subtitle {
-  color: #746B87;
-  text-shadow: none;
+  color: #403451;
+  font-weight: 500;
+  opacity: 1;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.35);
 }
-
-/* Ghibli typography */
 
 .page-header--ghibli .heading-large {
   color: #29382F;
-  text-shadow: none;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.25);
 }
 
 .page-header--ghibli .page-subtitle {
-  color: #657568;
-  text-shadow: none;
+  color: #354C3B;
+  font-weight: 500;
+  opacity: 1;
 }
 
 
@@ -365,13 +368,13 @@
    SCENIC PAGE CONTENT CARD
 ========================================= */
 
-.page-header--anime + .main-content,
-.page-header--ghibli + .main-content {
+.page-header--anime+.main-content,
+.page-header--ghibli+.main-content {
   padding-top: 0;
 }
 
-.page-header--anime + .main-content .page-content,
-.page-header--ghibli + .main-content .page-content {
+.page-header--anime+.main-content .page-content,
+.page-header--ghibli+.main-content .page-content {
   position: relative;
   z-index: 2;
   margin-top: -18px;
@@ -391,20 +394,28 @@
 
   .page-header--anime,
   .page-header--ghibli {
-    min-height: 180px;
+    height: 23vh;
+    min-height: 190px;
+    max-height: 260px;
     padding: 28px 24px;
     background-position: center;
   }
 
   .page-header-content {
     max-width: 85%;
+    /* margin-top: -40px; */
   }
 
-  .page-header--anime + .main-content .page-content,
-  .page-header--ghibli + .main-content .page-content {
-    margin-top: -14px;
+  .page-header--anime+.main-content .page-content,
+  .page-header--ghibli+.main-content .page-content {
+    margin-top: -50px;
     padding: 18px;
-    border-radius: 18px;
+    /* border-radius: 18px; */
+  }
+
+  .page-header--anime .page-header-content,
+  .page-header--ghibli .page-header-content {
+    margin-top: -20px; 
   }
 }
 
@@ -417,18 +428,19 @@
 
   .page-header--anime,
   .page-header--ghibli {
-    min-height: 155px;
+    height: 21vh;
+    min-height: 165px;
+    max-height: 220px;
     padding: 22px 18px;
-    background-position: center;
   }
 
   .page-header-content {
     max-width: 100%;
   }
 
-  .page-header--anime + .main-content .page-content,
-  .page-header--ghibli + .main-content .page-content {
+  .page-header--anime+.main-content .page-content,
+  .page-header--ghibli+.main-content .page-content {
     padding: 16px;
-    border-radius: 16px;
+    /* border-radius: 16px; */
   }
 }
