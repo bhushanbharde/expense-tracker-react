@@ -232,6 +232,7 @@ function AppShell() {
       <BottomNav
         activePage={activePage}
         onNavigate={setActivePage}
+        theme={theme}
       />
 
     </div>

@@ -504,7 +504,7 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    transparent 50%,
+    transparent 70%,
     var(--bg-surface) 100%
   );
 }
@@ -592,4 +592,11 @@
 
 .page-header--onepiece.page-header--settings {
   background-image: url('/images/theme-headers/onepiece-settings.jpg');
+}
+
+.bottom-nav-icon .theme-custom-icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
 }

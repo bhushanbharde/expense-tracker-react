@@ -14,12 +14,20 @@ const navigationItems = [
   { id: 'settings', label: 'Settings', icon: Settings }
 ];
 
-function BottomNav({ activePage, onNavigate }) {
+function BottomNav({ activePage, onNavigate, theme }) {
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
       {navigationItems.map((item) => {
         const Icon = item.icon;
         const isActive = activePage === item.id;
+
+        const iconFiles = {
+          home: 'home.png',
+          transactions: 'transactions.png',
+          insights: 'insights.png',
+          profile: 'profile.png',
+          settings: 'settings.png',
+        };
 
         return (
           <button
@@ -31,7 +39,18 @@ function BottomNav({ activePage, onNavigate }) {
             aria-label={item.label}
           >
             <span className="bottom-nav-icon">
-              <Icon size={22} strokeWidth={isActive ? 2.2 : 1.8} />
+              {theme === 'onepiece' ? (
+                <img
+                  src={`/images/theme-icons/${iconFiles[item.id]}`}
+                  alt=""
+                  className="theme-custom-icon"
+                />
+              ) : (
+                <Icon
+                  size={22}
+                  strokeWidth={isActive ? 2.2 : 1.8}
+                />
+              )}
             </span>
 
             <span className="bottom-nav-label">
