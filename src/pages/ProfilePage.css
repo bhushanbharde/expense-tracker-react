@@ -1393,3 +1393,9 @@
   line-height: 1.5;
   color: var(--text-secondary);
 }
+
+:root[data-theme="onepiece"] .profile-menu-icon {
+  background: none;
+  width: 60px;
+  height: 60px;
+}

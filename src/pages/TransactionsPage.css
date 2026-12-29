@@ -795,3 +795,235 @@
   cursor: pointer;
   text-align: left;
 }
+
+/* ========================================
+   GRAND LINE ADVENTURE - TRANSACTION HISTORY
+======================================== */
+
+:root[data-theme="onepiece"] .transaction-date-group > h4 {
+  color: #087EBA;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+:root[data-theme="onepiece"] .transaction-group-card {
+  background: #FFFCF5;
+  border: 1px solid #EAD9B9;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px rgba(23, 50, 77, 0.06);
+}
+
+:root[data-theme="onepiece"] .transaction-history-item {
+  border-bottom-color: #EAD9B9;
+}
+
+:root[data-theme="onepiece"] .transaction-history-item:active {
+  background: #FFF0D4;
+}
+
+:root[data-theme="onepiece"] .transaction-history-details strong {
+  color: #17324D;
+  font-weight: 600;
+}
+
+:root[data-theme="onepiece"] .transaction-history-details span {
+  color: #64778A;
+}
+
+:root[data-theme="onepiece"] .transaction-chevron {
+  color: #C49A42;
+}
+
+/* ========================================
+   GRAND LINE ADVENTURE - SPENDING SUMMARY
+======================================== */
+
+:root[data-theme="onepiece"] .transaction-summary {
+  background: linear-gradient(
+    120deg,
+    #FFF0D4 0%,
+    #FFFCF5 65%,
+    #FCE8BD 100%
+  );
+  border: 1px solid #EAD9B9;
+  box-shadow: 0 5px 18px rgba(23, 50, 77, 0.06);
+}
+
+:root[data-theme="onepiece"] .transaction-summary-icon {
+  background: #087EBA;
+  color: #FFFFFF;
+  border: 1px solid #F5B82E;
+}
+
+:root[data-theme="onepiece"] .transaction-summary span {
+  color: #64778A;
+}
+
+:root[data-theme="onepiece"] .transaction-summary strong {
+  color: #17324D;
+}
+
+:root[data-theme="onepiece"] .transaction-clear-filters {
+  color: #087EBA;
+}
+
+/* ========================================
+   GRAND LINE ADVENTURE - TRANSACTION DETAILS
+======================================== */
+
+:root[data-theme="onepiece"] .transaction-detail-hero h3 {
+  color: #17324D;
+}
+
+:root[data-theme="onepiece"] .transaction-detail-hero h1 {
+  color: #087EBA;
+}
+
+:root[data-theme="onepiece"] .transaction-status {
+  background: #DDF3FF;
+  color: #087EBA;
+  border: 1px solid #B8DFF2;
+}
+
+:root[data-theme="onepiece"] .transaction-detail-card {
+  background: #FFFCF5;
+  border: 1px solid #EAD9B9;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px rgba(23, 50, 77, 0.06);
+}
+
+:root[data-theme="onepiece"] .transaction-detail-row {
+  border-bottom-color: #EAD9B9;
+}
+
+:root[data-theme="onepiece"] .transaction-detail-row strong {
+  color: #17324D;
+}
+
+:root[data-theme="onepiece"] .transaction-back-button {
+  background: #DDF3FF;
+  color: #087EBA;
+}
+
+:root[data-theme="onepiece"] .transaction-detail-actions button {
+  background: linear-gradient(110deg, #087EBA, #056494);
+  color: #FFFFFF;
+  border: 1px solid #E5B33D;
+}
+
+/* GRAND LINE ADVENTURE - FILTER MODAL */
+
+:root[data-theme="onepiece"] .transaction-filter-modal {
+  background: #FFFCF5;
+  border: 1px solid #EAD9B9;
+  box-shadow: 0 12px 30px rgba(23, 50, 77, 0.14);
+}
+
+:root[data-theme="onepiece"] .transaction-filter-content {
+  color: #64778A;
+}
+/* GRAND LINE ADVENTURE - FILTER CONTROLS */
+
+/* Date range and category buttons */
+:root[data-theme="onepiece"] .transaction-date-options button,
+:root[data-theme="onepiece"] .transaction-category-options button,
+:root[data-theme="onepiece"] .transaction-sort-options button {
+  background: #FFFFFF;
+  border: 1px solid #EAD9B9;
+  color: #17324D;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+/* Selected date, category and sort options */
+:root[data-theme="onepiece"] .transaction-date-options button.active,
+:root[data-theme="onepiece"] .transaction-category-options button.active,
+:root[data-theme="onepiece"] .transaction-sort-options button.active {
+  background: #DDF3FF;
+  border-color: #087EBA;
+  color: #087EBA;
+  font-weight: 700;
+}
+
+/* Hover effect */
+:root[data-theme="onepiece"] .transaction-date-options button:hover,
+:root[data-theme="onepiece"] .transaction-category-options button:hover,
+:root[data-theme="onepiece"] .transaction-sort-options button:hover {
+  border-color: #087EBA;
+}
+
+/* Amount and custom date inputs */
+:root[data-theme="onepiece"] .transaction-amount-range input,
+:root[data-theme="onepiece"] .transaction-custom-dates input {
+  background: #FFFFFF;
+  border: 1px solid #EAD9B9;
+  color: #17324D;
+}
+
+:root[data-theme="onepiece"] .transaction-amount-range input:focus,
+:root[data-theme="onepiece"] .transaction-custom-dates input:focus {
+  outline: none;
+  border-color: #087EBA;
+  box-shadow: 0 0 0 3px rgba(8, 126, 186, 0.12);
+}
+
+/* Input labels */
+:root[data-theme="onepiece"] .transaction-amount-range label,
+:root[data-theme="onepiece"] .transaction-custom-dates label {
+  color: #64778A;
+}
+
+/* Reset and Apply buttons */
+:root[data-theme="onepiece"] .transaction-filter-actions button:first-child {
+  background: #FFFFFF;
+  border: 1px solid #EAD9B9;
+  color: #17324D;
+}
+
+:root[data-theme="onepiece"] .transaction-filter-actions button:last-child {
+  background: linear-gradient(110deg, #087EBA, #056494);
+  border: 1px solid #087EBA;
+  color: #FFFFFF;
+}
+
+/* Close button */
+:root[data-theme="onepiece"] .transaction-filter-header button {
+  background: #FFF0D4;
+  color: #17324D;
+}
+
+/* GRAND LINE ADVENTURE - EMPTY STATE */
+
+:root[data-theme="onepiece"] .transaction-empty-state {
+  background: #FFFCF5;
+  border: 1px solid #EAD9B9;
+  box-shadow: 0 5px 18px rgba(23, 50, 77, 0.06);
+}
+
+:root[data-theme="onepiece"] .transaction-empty-state > svg {
+  color: #087EBA;
+}
+
+:root[data-theme="onepiece"] .transaction-empty-state h3 {
+  color: #17324D;
+}
+
+:root[data-theme="onepiece"] .transaction-empty-state p {
+  color: #64778A;
+}
+
+/* GRAND LINE ADVENTURE - LOAD MORE */
+
+:root[data-theme="onepiece"] .transaction-load-more {
+  background: #FFFCF5;
+  border: 1px solid #EAD9B9;
+  color: #087EBA;
+  box-shadow: 0 4px 12px rgba(23, 50, 77, 0.05);
+}
+
+:root[data-theme="onepiece"] .transaction-load-more span {
+  color: #64778A;
+}
+
+:root[data-theme="onepiece"] .transaction-load-more:active {
+  background: #FFF0D4;
+}

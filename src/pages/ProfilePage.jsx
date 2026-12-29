@@ -877,7 +877,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
                   alt="Profile"
                 />
               ) : (
-                <UserRound size={28} />
+                theme === 'onepiece' ? (
+                  <img
+                    src="/images/theme-icons/profile.png"
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <UserRound size={28} />
+                )
               )}
             </div>
 
@@ -934,7 +942,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
               onClick={() => setActiveSection('account')}
             >
               <span className="profile-menu-icon">
-                <Cloud size={20} />
+                {theme === 'onepiece' ? (
+                  <img
+                    src="/images/theme-icons/cloud-sync.png"
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <Cloud size={20} />
+                )}
               </span>
 
               <span className="profile-menu-text">
@@ -951,7 +967,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
               onClick={() => setActiveSection('budget')}
             >
               <span className="profile-menu-icon">
-                <Wallet size={20} />
+                {theme === 'onepiece' ? (
+                  <img
+                    src="/images/theme-icons/treasure-chest.png"
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <Wallet size={20} />
+                )}
               </span>
 
               <span className="profile-menu-text">
@@ -968,7 +992,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
               onClick={() => setActiveSection('categories')}
             >
               <span className="profile-menu-icon">
-                <Tags size={20} />
+                {theme === 'onepiece' ? (
+                  <img
+                    src="/images/theme-icons/compass.png"
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <Tags size={20} />
+                )}
               </span>
 
               <span className="profile-menu-text">
@@ -985,7 +1017,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
               onClick={() => setActiveSection('backup')}
             >
               <span className="profile-menu-icon">
-                <Database size={20} />
+                {theme === 'onepiece' ? (
+                  <img
+                    src="/images/theme-icons/treasure-map.png"
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <Database size={20} />
+                )}
               </span>
 
               <span className="profile-menu-text">
