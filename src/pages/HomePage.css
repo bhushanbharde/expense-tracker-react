@@ -467,8 +467,10 @@
 }
 
 .home-summary-card .summary-icon {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--summary-gradient-middle);
   color: #ffffff;
+  border-radius: 12px;
+  padding: 10px;
 }
 
 .home-summary-card .summary-comparison {
@@ -700,4 +702,74 @@
   height: auto;
   object-fit: contain;
   /* display: block; */
+}
+
+/* Grand Line Adventure - Summary Card */
+:root[data-theme="onepiece"] .home-summary-card {
+  background:
+    linear-gradient(
+      125deg,
+      #075985 0%,
+      #087EBA 48%,
+      #17324D 100%
+    );
+  border: 1px solid rgba(245, 184, 46, 0.55);
+  box-shadow:
+    0 12px 30px rgba(8, 126, 186, 0.22),
+    inset 0 0 25px rgba(245, 184, 46, 0.06);
+}
+
+/* Gold period tabs */
+:root[data-theme="onepiece"] .summary-period-tab {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+:root[data-theme="onepiece"] .summary-period-tab.active {
+  background: #F5B82E;
+  color: #17324D;
+  font-weight: 700;
+}
+
+/* Period navigation */
+:root[data-theme="onepiece"] .summary-period-navigation {
+  color: #FFF0D4;
+}
+
+:root[data-theme="onepiece"] .summary-period-arrow {
+  color: #F5B82E;
+}
+
+/* Summary icon */
+:root[data-theme="onepiece"] .summary-icon {
+  background: rgba(245, 184, 46, 0.18);
+  color: #FFD166;
+}
+
+/* Decorative circles */
+:root[data-theme="onepiece"] .summary-decoration {
+  border-color: rgba(245, 184, 46, 0.2);
+}
+
+:root[data-theme="onepiece"] .summary-decoration-one {
+  background: rgba(245, 184, 46, 0.09);
+}
+
+:root[data-theme="onepiece"] .summary-decoration-two {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme="onepiece"] .home-summary-card::after {
+  content: '';
+  position: absolute;
+  right: -125px;
+  bottom: -25px;
+  width: 450px;
+  height: 420px;
+  background-image: url('/images/theme-icons/treasure-map.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.18;
+  z-index: -1;
+  pointer-events: none;
 }

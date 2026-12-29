@@ -595,8 +595,28 @@
 }
 
 .bottom-nav-icon .theme-custom-icon {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   display: block;
+}
+
+.bottom-nav-item {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bottom-nav-item:active {
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+.bottom-nav-item .bottom-nav-icon,
+.bottom-nav-item .theme-custom-icon {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-drag: none;
 }

@@ -43,6 +43,19 @@
   box-shadow: 0 2px 6px var(--shadow-color);
 }
 
+.insights-period-filter button {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.insights-period-filter button:active {
+  transform: none;
+  outline: none;
+  filter: none;
+}
+
 /* ---------- Overview Card ---------- */
 
 .insights-overview-card,
