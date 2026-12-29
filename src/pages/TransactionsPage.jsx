@@ -3,12 +3,6 @@ import { useDeferredValue, useMemo, useState, useEffect } from 'react';
 import {
   Search,
   SlidersHorizontal,
-  Utensils,
-  Car,
-  Wallet,
-  ShoppingBag,
-  HeartPulse,
-  Ellipsis,
   ArrowLeft,
   ChevronRight,
   ReceiptText,
@@ -19,28 +13,12 @@ import {
 import './TransactionsPage.css';
 import { toISO } from '../services/expenseService';
 import { useExpenseData } from '../context/ExpenseDataContext';
-
-import * as LucideIcons from 'lucide-react';
 import { createPortal } from 'react-dom';
+import CategoryIcon from '../components/categories/CategoryIcon';
 import {
   getAllCategories,
-  getCategoryColorStyle,
-  getCategoryIcon as getCategoryIconName
+  getCategoryColorStyle
 } from '../services/categoryService';
-
-function getDynamicCategoryIcon(categoryName, customCategories) {
-  const iconName = getCategoryIconName(
-    categoryName,
-    customCategories
-  );
-
-  const componentName = iconName
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-
-  return LucideIcons[componentName] || LucideIcons.Tag;
-}
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
@@ -324,11 +302,6 @@ export default function TransactionsPage() {
   const [filterError, setFilterError] = useState('');
 
   if (selectedExpense) {
-    const Icon = getDynamicCategoryIcon(
-      selectedExpense.category,
-      customCategories
-    );
-
     const categoryStyle = getCategoryColorStyle(
       selectedExpense.category,
       customCategories
@@ -359,7 +332,11 @@ export default function TransactionsPage() {
               '--category-background': categoryStyle.background
             }}
           >
-            <Icon size={30} />
+            <CategoryIcon
+              category={selectedExpense.category}
+              customCategories={customCategories}
+              size={30}
+            />
           </div>
 
           <h3>
@@ -528,11 +505,6 @@ export default function TransactionsPage() {
 
               <div className="transaction-group-card">
                 {items.map((expense) => {
-                  const Icon = getDynamicCategoryIcon(
-                    expense.category,
-                    customCategories
-                  );
-
                   const categoryStyle = getCategoryColorStyle(
                     expense.category,
                     customCategories
@@ -552,7 +524,11 @@ export default function TransactionsPage() {
                           '--category-background': categoryStyle.background
                         }}
                       >
-                        <Icon size={20} />
+                        <CategoryIcon
+                          category={expense.category}
+                          customCategories={customCategories}
+                          size={20}
+                        />
                       </div>
 
                       <div className="transaction-history-details">

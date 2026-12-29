@@ -25,30 +25,6 @@ import {
   Lightbulb,
   RefreshCw,
   X,
-  Tag,
-  Utensils,
-  ShoppingBag,
-  Car,
-  Bus,
-  Train,
-  Plane,
-  House,
-  Receipt,
-  HeartPulse,
-  GraduationCap,
-  Gift,
-  Briefcase,
-  Gamepad2,
-  Coffee,
-  PawPrint,
-  Baby,
-  Shirt,
-  Smartphone,
-  Wifi,
-  Dumbbell,
-  Music,
-  BookOpen,
-  Ellipsis,
   Pencil,
   Trash2,
   Plus,
@@ -59,7 +35,6 @@ import {
   Download,
   FileJson,
   History,
-  HardDriveDownload,
   FileText,
 } from 'lucide-react';
 
@@ -75,6 +50,8 @@ import {
   updateCustomCategory,
   removeCustomCategory
 } from '../services/categoryService';
+import CategoryIcon from '../components/categories/CategoryIcon';
+import { CATEGORY_ICON_COMPONENTS } from '../components/categories/categoryIconRegistry';
 
 import './ProfilePage.css';
 import { generateExpenseReportPDF } from '../services/pdfReportService';
@@ -155,48 +132,6 @@ const CUSTOM_CATEGORY_COLORS = {
 };
 
 // --------------------------------------------------
-// CATEGORY ICONS
-// --------------------------------------------------
-
-const CATEGORY_ICONS_MAP = {
-  tag: Tag,
-  utensils: Utensils,
-  'shopping-bag': ShoppingBag,
-  car: Car,
-  bus: Bus,
-  train: Train,
-  plane: Plane,
-  house: House,
-  receipt: Receipt,
-  lightbulb: Lightbulb,
-  'heart-pulse': HeartPulse,
-  'graduation-cap': GraduationCap,
-  gift: Gift,
-  briefcase: Briefcase,
-  'gamepad-2': Gamepad2,
-  coffee: Coffee,
-  'paw-print': PawPrint,
-  baby: Baby,
-  shirt: Shirt,
-  smartphone: Smartphone,
-  wifi: Wifi,
-  dumbbell: Dumbbell,
-  music: Music,
-  'book-open': BookOpen,
-  wallet: Wallet,
-  ellipsis: Ellipsis
-};
-
-const BUILT_IN_CATEGORY_ICONS = {
-  Food: Utensils,
-  Transport: Car,
-  Bills: Wallet,
-  Shopping: ShoppingBag,
-  Health: HeartPulse,
-  Other: Ellipsis
-};
-
-// --------------------------------------------------
 // CATEGORY HELPERS
 // --------------------------------------------------
 
@@ -230,28 +165,6 @@ function getCategoryColors(category) {
   return CATEGORY_COLORS.Other;
 }
 
-function getCategoryIcon(category) {
-  const categoryName =
-    typeof category === 'string'
-      ? category
-      : category?.name;
-
-  const aliases = {
-    'Food & Dining': 'Food',
-    Healthcare: 'Health'
-  };
-
-  const normalizedName =
-    aliases[categoryName] || categoryName;
-
-  // Custom category icon.
-  if (typeof category === 'object' && category?.icon) {
-    return CATEGORY_ICONS_MAP[category.icon] || Tag;
-  }
-
-  // Built-in category icon.
-  return BUILT_IN_CATEGORY_ICONS[normalizedName] || Wallet;
-}
 
 // --------------------------------------------------
 // GENERAL HELPERS
@@ -1360,7 +1273,6 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
               <div className="category-list">
 
                 {customCategories.map((category) => {
-                  const Icon = getCategoryIcon(category);
                   const colors = getCategoryColors(category);
 
                   return (
@@ -1375,7 +1287,11 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
                           color: colors.color
                         }}
                       >
-                        <Icon size={19} />
+                        <CategoryIcon
+                          category={category}
+                          customCategories={customCategories}
+                          size={19}
+                        />
                       </div>
 
                       <div className="category-item-info">
@@ -1459,7 +1375,6 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
             <div className="category-list">
 
               {builtInCategories.map((category) => {
-                const Icon = getCategoryIcon(category.name);
                 const colors = getCategoryColors(category.name);
 
                 return (
@@ -1474,7 +1389,11 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
                         color: colors.color
                       }}
                     >
-                      <Icon size={19} />
+                      <CategoryIcon
+                        category={category.name}
+                        customCategories={customCategories}
+                        size={19}
+                      />
                     </div>
 
                     <div className="category-item-info">
@@ -1583,7 +1502,8 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
 
                 {CATEGORY_ICONS.map((iconName) => {
                   const Icon =
-                    CATEGORY_ICONS_MAP[iconName] || Tag;
+                    CATEGORY_ICON_COMPONENTS[iconName] ||
+                    CATEGORY_ICON_COMPONENTS.tag;
 
                   return (
                     <button

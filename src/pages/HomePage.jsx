@@ -3,16 +3,10 @@ import {
   Plus,
   Wallet,
   ShoppingBag,
-  Car,
-  Utensils,
-  HeartPulse,
   Ellipsis,
   ChevronRight,
   ChevronLeft,
   Trash2,
-  UserRound,
-  Compass,
-  Ship,
 } from 'lucide-react';
 
 import './HomePage.css';
@@ -26,31 +20,11 @@ import { useExpenseData } from '../context/ExpenseDataContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useAuth } from '../context/AuthContext';
-
-import * as LucideIcons from 'lucide-react';
+import CategoryIcon from '../components/categories/CategoryIcon';
 
 import {
-  getCategoryColorStyle,
-  getCategoryIcon as getCategoryIconName
+  getCategoryColorStyle
 } from '../services/categoryService';
-
-
-
-// ---------- Category Icons ----------
-
-const CATEGORY_ICONS = {
-  Food: Utensils,
-  Transport: Car,
-  Bills: Wallet,
-  Shopping: ShoppingBag,
-  Health: HeartPulse,
-  Other: Ellipsis,
-};
-
-function getCategoryIcon(name) {
-  return CATEGORY_ICONS[name] || Wallet;
-}
 
 // ---------- Formatting Helpers ----------
 
@@ -83,20 +57,6 @@ function formatDate(dateString) {
   });
 }
 
-function getDynamicCategoryIcon(categoryName, customCategories) {
-  const iconName = getCategoryIconName(
-    categoryName,
-    customCategories
-  );
-
-  const componentName = iconName
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-
-  return LucideIcons[componentName] || LucideIcons.Tag;
-}
-
 // ---------- Home Page ----------
 
 export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, theme }) {
@@ -117,56 +77,6 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
     undoDeleteExpense,
     categories: customCategories
   } = useExpenseData();
-
-  const { user } = useAuth();
-
-  const displayName = user?.displayName?.trim() ||
-    (user ? 'Google User' : 'Guest User');
-
-  const userInitials = displayName
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-
-  const CATEGORY_COLORS = {
-    Food: {
-      color: '#EA8A16',
-      background: '#feeccf'
-    },
-    Transport: {
-      color: '#3985E8',
-      background: '#d3e3fd'
-    },
-    Bills: {
-      color: '#8B5CF6',
-      background: '#e8dffd'
-    },
-    Shopping: {
-      color: '#E65A9E',
-      background: '#ffdfef'
-    },
-    Health: {
-      color: '#16A36A',
-      background: '#daffee'
-    },
-    Other: {
-      color: '#777B92',
-      background: '#F0F1F5'
-    }
-  };
-
-  function getCategoryColors(categoryName) {
-    const aliases = {
-      'Food & Dining': 'Food',
-      Healthcare: 'Health'
-    };
-
-    const normalizedName = aliases[categoryName] || categoryName;
-
-    return CATEGORY_COLORS[normalizedName] || CATEGORY_COLORS.Other;
-  }
 
   function openAddExpense() {
     setSelectedExpense(null);
@@ -413,12 +323,6 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
     Math.max(0, budgetPercentage)
   );
 
-  // Current month label
-  const currentMonth = new Date().toLocaleDateString('en-IN', {
-    month: 'long',
-    year: 'numeric',
-  });
-
   // ---------- Category Breakdown ----------
 
 
@@ -440,7 +344,6 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
           selectedTotalSpent > 0
             ? (amount / selectedTotalSpent) * 100
             : 0,
-        icon: getCategoryIcon(name),
       }))
       .sort((a, b) => b.amount - a.amount);
   }, [selectedPeriodExpenses, selectedTotalSpent]);
@@ -456,7 +359,6 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
         category: expense.category,
         date: formatDate(expense.date),
         amount: expense.amount,
-        icon: getCategoryIcon(expense.category),
         id: expense.id,
       }));
   }, [expenses]);
@@ -708,11 +610,6 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
 
           {categories.length > 0 ? (
             categories.map((category) => {
-              const Icon = getDynamicCategoryIcon(
-                category.name,
-                customCategories
-              );
-
               const colors = getCategoryColorStyle(
                 category.name,
                 customCategories
@@ -728,7 +625,11 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
                   }}
                 >
                   <div className="category-icon">
-                    <Icon size={19} />
+                    <CategoryIcon
+                      category={category.name}
+                      customCategories={customCategories}
+                      size={19}
+                    />
                   </div>
 
                   <div className="category-details">
@@ -780,14 +681,6 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
 
           {transactions.length > 0 ? (
             transactions.map((transaction) => {
-              // const Icon = transaction.icon;
-              // const colors = getCategoryColors(transaction.category);
-
-              const Icon = getDynamicCategoryIcon(
-                transaction.category,
-                customCategories
-              );
-
               const colors = getCategoryColorStyle(
                 transaction.category,
                 customCategories
@@ -805,7 +698,11 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
                       '--category-background': colors.background
                     }}
                   >
-                    <Icon size={19} />
+                    <CategoryIcon
+                      category={transaction.category}
+                      customCategories={customCategories}
+                      size={19}
+                    />
                   </div>
 
                   <div className="transaction-details">
