@@ -1,5 +1,5 @@
 
-import { useDeferredValue, useMemo, useState, useEffect } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import {
   Search,
   SlidersHorizontal,
@@ -14,7 +14,7 @@ import './TransactionsPage.css';
 import { toISO } from '../services/expenseService';
 import { useExpenseData } from '../context/ExpenseDataContext';
 import { createPortal } from 'react-dom';
-import CategoryIcon from '../components/categories/CategoryIcon';
+import CategoryBadge from '../components/categories/CategoryBadge';
 import {
   getAllCategories,
   getCategoryColorStyle
@@ -65,6 +65,8 @@ function getMonthRange(offset = 0) {
   };
 }
 
+const PAGE_SIZE = 50;
+
 export default function TransactionsPage() {
   const {
     expenses,
@@ -72,15 +74,10 @@ export default function TransactionsPage() {
   } = useExpenseData();
 
   const [search, setSearch] = useState('');
-  const [activeFilter, setActiveFilter] = useState('all');
   const [selectedExpense, setSelectedExpense] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(50);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const deferredSearch = useDeferredValue(search);
   const isSearching = search !== deferredSearch;
-  const PAGE_SIZE = 50;
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [deferredSearch]);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -325,19 +322,13 @@ export default function TransactionsPage() {
         </div>
 
         <div className="transaction-detail-hero">
-          <div
-            className="transaction-detail-icon"
-            style={{
-              '--category-color': categoryStyle.color,
-              '--category-background': categoryStyle.background
-            }}
-          >
-            <CategoryIcon
-              category={selectedExpense.category}
-              customCategories={customCategories}
-              size={30}
-            />
-          </div>
+          <CategoryBadge
+            category={selectedExpense.category}
+            customCategories={customCategories}
+            colorStyle={categoryStyle}
+            size={30}
+            variant="detail"
+          />
 
           <h3>
             {selectedExpense.note.trim() ||
@@ -410,13 +401,19 @@ export default function TransactionsPage() {
             type="text"
             placeholder="Search transactions"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
           />
 
           {search && (
             <button
               type="button"
-              onClick={() => setSearch('')}
+              onClick={() => {
+                setSearch('');
+                setVisibleCount(PAGE_SIZE);
+              }}
               aria-label="Clear search"
             >
               <X size={17} />
@@ -480,6 +477,7 @@ export default function TransactionsPage() {
                 setAppliedFilters(defaultFilters);
                 setDraftFilters(defaultFilters);
                 setFilterError('');
+                setVisibleCount(PAGE_SIZE);
               }}
             >
               Clear filters
@@ -517,19 +515,13 @@ export default function TransactionsPage() {
                       key={expense.id}
                       onClick={() => setSelectedExpense(expense)}
                     >
-                      <div
-                        className="transaction-history-icon"
-                        style={{
-                          '--category-color': categoryStyle.color,
-                          '--category-background': categoryStyle.background
-                        }}
-                      >
-                        <CategoryIcon
-                          category={expense.category}
-                          customCategories={customCategories}
-                          size={20}
-                        />
-                      </div>
+                      <CategoryBadge
+                        category={expense.category}
+                        customCategories={customCategories}
+                        colorStyle={categoryStyle}
+                        size={20}
+                        variant="history"
+                      />
 
                       <div className="transaction-history-details">
                         <strong>

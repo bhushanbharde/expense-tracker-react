@@ -50,7 +50,7 @@ import {
   updateCustomCategory,
   removeCustomCategory
 } from '../services/categoryService';
-import CategoryIcon from '../components/categories/CategoryIcon';
+import CategoryBadge from '../components/categories/CategoryBadge';
 import { CATEGORY_ICON_COMPONENTS } from '../components/categories/categoryIconRegistry';
 
 import './ProfilePage.css';
@@ -1280,19 +1280,13 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
                       className="category-list-item"
                       key={category.name}
                     >
-                      <div
-                        className="category-item-icon"
-                        style={{
-                          '--category-color': colors.color,
-                          color: colors.color
-                        }}
-                      >
-                        <CategoryIcon
-                          category={category}
-                          customCategories={customCategories}
-                          size={19}
-                        />
-                      </div>
+                      <CategoryBadge
+                        category={category}
+                        customCategories={customCategories}
+                        colorStyle={colors}
+                        size={19}
+                        variant="profile"
+                      />
 
                       <div className="category-item-info">
                         <strong>{category.name}</strong>
@@ -1382,19 +1376,13 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
                     className="category-list-item"
                     key={category.name}
                   >
-                    <div
-                      className="category-item-icon"
-                      style={{
-                        '--category-color': colors.color,
-                        color: colors.color
-                      }}
-                    >
-                      <CategoryIcon
-                        category={category.name}
-                        customCategories={customCategories}
-                        size={19}
-                      />
-                    </div>
+                    <CategoryBadge
+                      category={category.name}
+                      customCategories={customCategories}
+                      colorStyle={colors}
+                      size={19}
+                      variant="profile"
+                    />
 
                     <div className="category-item-info">
                       <strong>{category.name}</strong>

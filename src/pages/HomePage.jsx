@@ -20,7 +20,7 @@ import { useExpenseData } from '../context/ExpenseDataContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import CategoryIcon from '../components/categories/CategoryIcon';
+import CategoryBadge from '../components/categories/CategoryBadge';
 
 import {
   getCategoryColorStyle
@@ -624,13 +624,12 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
                     '--category-background': colors.background
                   }}
                 >
-                  <div className="category-icon">
-                    <CategoryIcon
-                      category={category.name}
-                      customCategories={customCategories}
-                      size={19}
-                    />
-                  </div>
+                  <CategoryBadge
+                    category={category.name}
+                    customCategories={customCategories}
+                    colorStyle={colors}
+                    size={19}
+                  />
 
                   <div className="category-details">
                     <div className="category-info">
@@ -691,19 +690,12 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
                   className="home-transaction-item"
                   key={transaction.id}
                 >
-                  <div
-                    className="transaction-icon"
-                    style={{
-                      '--category-color': colors.color,
-                      '--category-background': colors.background
-                    }}
-                  >
-                    <CategoryIcon
-                      category={transaction.category}
-                      customCategories={customCategories}
-                      size={19}
-                    />
-                  </div>
+                  <CategoryBadge
+                    category={transaction.category}
+                    customCategories={customCategories}
+                    colorStyle={colors}
+                    size={19}
+                  />
 
                   <div className="transaction-details">
                     <strong>{transaction.name}</strong>

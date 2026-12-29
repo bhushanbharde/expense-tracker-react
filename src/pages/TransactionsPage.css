@@ -49,40 +49,6 @@
   cursor: pointer;
 }
 
-/* ---------- Filter Chips ---------- */
-
-.transaction-filters {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.transaction-filters::-webkit-scrollbar {
-  display: none;
-}
-
-.transaction-filters button {
-  min-height: 39px;
-  padding: 0 20px;
-  border: 1px solid var(--border-default);
-  border-radius: 30px;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.transaction-filters button.active {
-  border-color: var(--brand-primary);
-  background: var(--brand-primary);
-  color: var(--text-inverse);
-}
-
 /* ---------- Spending Summary ---------- */
 
 .transaction-summary {
@@ -200,17 +166,6 @@
   border-bottom: 0;
 }
 
-.transaction-history-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  color: var(--category-color);
-  background: var(--category-background);
-}
-
 .transaction-history-details {
   flex: 1;
   min-width: 0;
@@ -316,17 +271,6 @@
   align-items: center;
   padding: 20px 12px 28px;
   text-align: center;
-}
-
-.transaction-detail-icon {
-  width: 76px;
-  height: 76px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 14px;
-  border-radius: 22px;
-  background: var(--category-background, var(--brand-primary-soft));
-  color: var(--category-color, var(--brand-primary));
 }
 
 .transaction-detail-hero h3 {
@@ -452,27 +396,12 @@
 /* Remove default mobile tap highlight */
 
 .transaction-search button,
-.transaction-filters button,
 .transaction-history-item,
 .transaction-back-button,
 .transaction-detail-actions button,
 .transaction-load-more {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-}
-
-/* Filter chips */
-
-.transaction-filters button {
-  transition:
-    transform 120ms ease,
-    opacity 120ms ease,
-    background-color 120ms ease;
-}
-
-.transaction-filters button:active {
-  transform: scale(0.96);
-  opacity: 0.85;
 }
 
 /* Transaction rows */
@@ -523,7 +452,6 @@
 
 /* Accessible focus states */
 
-.transaction-filters button:focus-visible,
 .transaction-history-item:focus-visible,
 .transaction-search button:focus-visible,
 .transaction-back-button:focus-visible,
@@ -553,11 +481,6 @@
     min-height: 70px;
   }
 
-  .transaction-history-icon {
-    width: 40px;
-    height: 40px;
-  }
-
   .transaction-history-details strong {
     font-size: 13px;
   }
@@ -573,22 +496,6 @@
 
 /* ---------- Dark Theme Category Icons ---------- */
 
-/* ---------- Dark Theme Category Icons ---------- */
-
-:root[data-theme="purple"] .transaction-history-icon,
-:root[data-theme="purple"] .transaction-detail-icon,
-:root[data-theme="blue"] .transaction-history-icon,
-:root[data-theme="blue"] .transaction-detail-icon,
-:root[data-theme="graphite"] .transaction-history-icon,
-:root[data-theme="graphite"] .transaction-detail-icon,
-:root[data-theme="green"] .transaction-history-icon,
-:root[data-theme="green"] .transaction-detail-icon {
-  background: color-mix(
-    in srgb,
-    var(--category-color, var(--brand-primary)) 20%,
-    var(--bg-surface)
-  );
-}
 
 /* ---------- Search and Filter ---------- */
 

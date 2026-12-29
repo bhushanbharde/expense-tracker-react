@@ -165,18 +165,6 @@
   gap: 13px;
 }
 
-.category-icon,
-.transaction-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  color: var(--category-color);
-  background: var(--category-background);
-  border-radius: 13px;
-}
-
 .category-details {
   flex: 1;
   min-width: 0;
@@ -623,20 +611,6 @@
   }
 }
 
-/* Category and transaction icons - dark themes */
-
-:root[data-theme="purple"] .category-icon,
-:root[data-theme="purple"] .transaction-icon,
-:root[data-theme="blue"] .category-icon,
-:root[data-theme="blue"] .transaction-icon,
-:root[data-theme="graphite"] .category-icon,
-:root[data-theme="graphite"] .transaction-icon,
-:root[data-theme="green"] .category-icon,
-:root[data-theme="green"] .transaction-icon {
-  background: color-mix(in srgb,
-      var(--category-color) 20%,
-      var(--bg-surface));
-}
 
 /* ========================================
    GRAND LINE ADVENTURE – HOME SUMMARY

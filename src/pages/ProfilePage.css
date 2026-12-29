@@ -874,25 +874,6 @@
   border-bottom: none;
 }
 
-.category-item-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 12px;
-
-  background: color-mix(in srgb,
-      var(--category-color) 15%,
-      var(--bg-surface));
-}
-
-.category-item-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
 .category-item-info {
   display: flex;
   flex: 1;
@@ -1209,15 +1190,6 @@
    DARK MODE - CATEGORY COLORS
 ===================================== */
 
-:root[data-theme="purple"] .category-item-icon,
-:root[data-theme="blue"] .category-item-icon,
-:root[data-theme="graphite"] .category-item-icon,
-:root[data-theme="green"] .category-item-icon {
-  background: color-mix(in srgb,
-      var(--category-color) 20%,
-      var(--bg-surface));
-  border-color: transparent;
-}
 
 /* ---------- Backup & Restore ---------- */
 
