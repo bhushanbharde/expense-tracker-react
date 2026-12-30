@@ -11,7 +11,11 @@ import {
   loadExpenses,
   loadBudget,
   saveExpenses,
-  saveBudget
+  saveBudget,
+  loadAccounts,
+  saveAccounts,
+  loadTransfers,
+  saveTransfers
 } from '../services/expenseService';
 
 import {
@@ -20,6 +24,11 @@ import {
   cleanCustomList
 } from '../features/categories/services/categoryService';
 import { ExpenseDataContext } from './ExpenseDataContextValue';
+import {
+  DEFAULT_ACCOUNT_ID,
+  normalizeAccounts,
+  normalizeTransfers
+} from '../features/accounts/services/accountService';
 
 
 
@@ -27,6 +36,8 @@ export function ExpenseDataProvider({ children }) {
   const [expenses, setExpenses] = useState(loadExpenses);
   const [budget, setBudget] = useState(loadBudget);
   const [categories, setCategories] = useState(loadCustomCategories);
+  const [accounts, setAccounts] = useState(loadAccounts);
+  const [transfers, setTransfers] = useState(loadTransfers);
 
   const dataRef = useRef({ expenses, budget, categories });
   const changeListenerRef = useRef(null);
@@ -58,10 +69,19 @@ export function ExpenseDataProvider({ children }) {
     changeListenerRef.current?.();
   }, [expenses, budget, categories]);
 
+  // Persist account and transfer records locally. Cloud sync is added in a later Phase 2 step.
+  useEffect(() => {
+    saveAccounts(accounts);
+    saveTransfers(transfers);
+  }, [accounts, transfers]);
+
   // Apply data received from Firestore.
   const applyData = useCallback((data) => {
     const nextExpenses = Array.isArray(data.expenses)
-      ? data.expenses
+      ? data.expenses.map((expense) => ({
+          ...expense,
+          accountId: String(expense.accountId || DEFAULT_ACCOUNT_ID)
+        }))
       : [];
 
     const nextBudget = Number(data.budget);
@@ -137,7 +157,14 @@ export function ExpenseDataProvider({ children }) {
 
       return [
         ...current,
-        { id, amount, category, note, date }
+        {
+          id,
+          amount,
+          category,
+          note,
+          date,
+          accountId: String(data.accountId || DEFAULT_ACCOUNT_ID)
+        }
       ];
     });
 
@@ -174,7 +201,16 @@ export function ExpenseDataProvider({ children }) {
     setExpenses((current) =>
       current.map((expense) =>
         String(expense.id) === String(id)
-          ? { ...expense, amount, category, note, date }
+          ? {
+              ...expense,
+              amount,
+              category,
+              note,
+              date,
+              accountId: String(
+                data.accountId || expense.accountId || DEFAULT_ACCOUNT_ID
+              )
+            }
           : expense
       )
     );
@@ -224,7 +260,13 @@ export function ExpenseDataProvider({ children }) {
         return current;
       }
 
-      return [...current, { ...expense }];
+      return [
+        ...current,
+        {
+          ...expense,
+          accountId: String(expense.accountId || DEFAULT_ACCOUNT_ID)
+        }
+      ];
     });
 
     return true;
@@ -234,9 +276,19 @@ export function ExpenseDataProvider({ children }) {
   const replaceData = useCallback((data) => {
     pendingRemoteDataRef.current = null;
 
+    const nextAccounts = Array.isArray(data.accounts)
+      ? normalizeAccounts(data.accounts)
+      : loadAccounts();
+    const nextTransfers = normalizeTransfers(data.transfers);
     const nextExpenses = Array.isArray(data.expenses)
-      ? data.expenses
+      ? data.expenses.map((expense) => ({
+          ...expense,
+          accountId: String(expense.accountId || DEFAULT_ACCOUNT_ID)
+        }))
       : [];
+
+    setAccounts(nextAccounts);
+    setTransfers(nextTransfers);
 
     const nextBudget = Number(data.budget);
     const safeBudget =
@@ -254,6 +306,10 @@ export function ExpenseDataProvider({ children }) {
     expenses,
     budget,
     categories,
+    accounts,
+    transfers,
+    setAccounts,
+    setTransfers,
     setExpenses,
     setBudget,
     setCategories,
@@ -267,6 +323,8 @@ export function ExpenseDataProvider({ children }) {
     expenses,
     budget,
     categories,
+    accounts,
+    transfers,
     addExpense,
     updateExpense,
     deleteExpense,

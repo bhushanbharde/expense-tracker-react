@@ -7,6 +7,11 @@ import {
   writeValue,
   removeValue
 } from './storage';
+import {
+  DEFAULT_ACCOUNT_ID,
+  normalizeAccounts,
+  normalizeTransfers
+} from '../features/accounts/services/accountService';
 
 // ---------- Expenses ----------
 
@@ -31,7 +36,8 @@ export function loadExpenses() {
       amount: expense.amount,
       category: expense.category,
       note: String(expense.note || ''),
-      date: expense.date
+      date: expense.date,
+      accountId: String(expense.accountId || DEFAULT_ACCOUNT_ID)
     }));
 }
 
@@ -41,6 +47,31 @@ export function saveExpenses(expenses) {
   }
 
   return writeJSON(STORAGE_KEYS.expenses, expenses);
+}
+
+
+// ---------- Accounts ----------
+
+export function loadAccounts() {
+  const parsed = readJSON(STORAGE_KEYS.accounts, null);
+  return normalizeAccounts(parsed);
+}
+
+export function saveAccounts(accounts) {
+  if (!Array.isArray(accounts)) return false;
+  return writeJSON(STORAGE_KEYS.accounts, accounts);
+}
+
+// ---------- Transfers ----------
+
+export function loadTransfers() {
+  const parsed = readJSON(STORAGE_KEYS.transfers, []);
+  return normalizeTransfers(parsed);
+}
+
+export function saveTransfers(transfers) {
+  if (!Array.isArray(transfers)) return false;
+  return writeJSON(STORAGE_KEYS.transfers, transfers);
 }
 
 // ---------- Monthly Budget ----------

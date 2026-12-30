@@ -2,16 +2,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2
-});
-
-// function formatCurrency(amount) {
-//   return CURRENCY_FORMATTER.format(Number(amount) || 0);
-// }
-
 function formatCurrency(amount) {
   const number = Number(amount) || 0;
   const [integer, decimal] = number.toFixed(2).split('.');

@@ -3,6 +3,8 @@ const STORAGE_KEYS = {
   expenses: 'expense-tracker:v1',
   budget: 'expense-tracker:budget',
   categories: 'expense-tracker:categories',
+  accounts: 'expense-tracker:accounts',
+  transfers: 'expense-tracker:transfers',
   lastBackup: 'expense-tracker:last-backup',
   theme: 'expense-tracker:theme',
   font: 'expense-tracker:font'
