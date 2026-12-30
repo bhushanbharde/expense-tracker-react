@@ -1,3 +1,5 @@
+import { normalizeAccounts, normalizeTransfers } from '../../accounts/services/accountService';
+
 export const BACKUP_HISTORY_KEY = 'expense-tracker:backup-history';
 
 export function readBackupHistory() {
@@ -15,14 +17,16 @@ export function saveBackupHistory(entry, history) {
   return updatedHistory;
 }
 
-export function createBackupPayload({ expenses, budget, categories, theme }) {
+export function createBackupPayload({ expenses, budget, categories, accounts, transfers, theme }) {
   return {
     app: 'expense-tracker',
-    version: 1,
+    version: 2,
     createdAt: new Date().toISOString(),
     expenses: expenses || [],
     budget: Number(budget) || 0,
     categories: categories || [],
+    accounts: normalizeAccounts(accounts),
+    transfers: normalizeTransfers(transfers),
     settings: { theme: theme || 'light' }
   };
 }
@@ -57,18 +61,21 @@ export async function parseBackupFile(file) {
 
   return {
     ...backup,
+    accounts: normalizeAccounts(backup.accounts),
+    transfers: normalizeTransfers(backup.transfers),
     expenses: backup.expenses.map((expense) => ({
       ...expense,
       id: expense.id,
       amount: Number(expense.amount),
       category: expense.category,
       note: String(expense.note || ''),
-      date: expense.date
+      date: expense.date,
+      accountId: String(expense.accountId || 'account_default')
     }))
   };
 }
 
-export function mergeBackupData({ backup, expenses, categories, budget }) {
+export function mergeBackupData({ backup, expenses, categories, budget, accounts = [], transfers = [] }) {
   const existingExpenseIds = new Set(expenses.map((expense) => String(expense.id)));
   const newExpenses = backup.expenses.filter(
     (expense) => !existingExpenseIds.has(String(expense.id))
@@ -81,9 +88,20 @@ export function mergeBackupData({ backup, expenses, categories, budget }) {
     category?.name && !existingCategoryNames.has(String(category.name).toLowerCase())
   ));
 
+  const existingAccountIds = new Set(accounts.map((item) => String(item.id)));
+  const newAccounts = (backup.accounts || []).filter(
+    (item) => !existingAccountIds.has(String(item.id))
+  );
+  const existingTransferIds = new Set(transfers.map((item) => String(item.id)));
+  const newTransfers = (backup.transfers || []).filter(
+    (item) => !existingTransferIds.has(String(item.id))
+  );
+
   return {
     expenses: [...expenses, ...newExpenses],
     categories: [...categories, ...newCategories],
+    accounts: normalizeAccounts([...accounts, ...newAccounts]),
+    transfers: normalizeTransfers([...transfers, ...newTransfers]),
     budget: !budget || Number(budget) <= 0 ? backup.budget : budget
   };
 }

@@ -28,7 +28,7 @@ function BackupRestoreSection({
               <div>
                 <h3>Download Full Backup</h3>
                 <p>
-                  Save all your expenses, budget, categories and app settings
+                  Save expenses, accounts, transfers, budget, categories and app settings
                   in a JSON file.
                 </p>
               </div>
@@ -123,7 +123,7 @@ function BackupRestoreSection({
                 <span>
                   <strong>Replace Existing Data</strong>
                   <small>
-                    Replace your current expenses, budget and custom categories.
+                    Replace expenses, accounts, transfers, budget and custom categories.
                   </small>
                 </span>
               </label>
@@ -140,7 +140,7 @@ function BackupRestoreSection({
                 <span>
                   <strong>Merge with Existing Data</strong>
                   <small>
-                    Add missing expenses and categories without removing existing records.
+                    Add missing expenses, accounts, transfers and categories without removing existing records.
                   </small>
                 </span>
               </label>

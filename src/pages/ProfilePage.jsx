@@ -38,7 +38,10 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
     setExpenses,
     accounts,
     transfers,
-    setAccounts
+    setAccounts,
+    setTransfers,
+    addTransfer,
+    deleteTransfer
   } = useExpenseData();
 
   // ------------------------------------------------
@@ -57,11 +60,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
     expenses,
     budget,
     categories,
+    accounts,
+    transfers,
     theme,
     replaceData,
     setExpenses,
     setCategories,
     setBudget,
+    setAccounts,
+    setTransfers,
     onThemeChange,
     setError
   });
@@ -190,6 +197,8 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
           expenses={expenses}
           transfers={transfers}
           setAccounts={setAccounts}
+          addTransfer={addTransfer}
+          deleteTransfer={deleteTransfer}
         />
       )}
 
@@ -365,9 +374,19 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
                 {backupManager.pendingBackup.categories.length}
               </p>
 
+              <p>
+                <strong>Accounts in backup:</strong>{' '}
+                {backupManager.pendingBackup.accounts?.length || 0}
+              </p>
+
+              <p>
+                <strong>Transfers in backup:</strong>{' '}
+                {backupManager.pendingBackup.transfers?.length || 0}
+              </p>
+
               {backupManager.restoreMode === 'replace' && (
                 <p className="profile-error">
-                  Warning: Your current expenses, budget and custom categories
+                  Warning: Your current expenses, accounts, transfers, budget and custom categories
                   will be replaced.
                 </p>
               )}

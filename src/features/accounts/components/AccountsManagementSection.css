@@ -31,6 +31,34 @@
   line-height: 1.5;
 }
 
+.accounts-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.accounts-transfer-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--border-default);
+  border-radius: 11px;
+  color: var(--brand-primary);
+  background: var(--bg-surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.accounts-transfer-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .accounts-add-button,
 .accounts-save-button {
   display: inline-flex;
@@ -73,6 +101,7 @@
 
 .account-item-card {
   align-items: flex-start;
+  flex-wrap: wrap;
   padding: 16px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
@@ -138,6 +167,96 @@
 .account-item-actions {
   display: flex;
   gap: 5px;
+}
+
+.account-history-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 0;
+  border: 0;
+  color: var(--brand-primary);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-activity-panel {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 0 0;
+  border-top: 1px solid var(--border-default);
+}
+
+.account-activity-panel > strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.account-activity-panel > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.account-activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-activity-row > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.account-activity-row > div strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-activity-row > div span {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.account-activity-value {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.account-activity-value > strong {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-activity-value > .account-activity-in {
+  color: var(--status-success);
+}
+
+.account-transfer-delete {
+  padding: 0;
+  border: 0;
+  color: var(--status-danger);
+  background: transparent;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
 }
 
 .account-item-actions button,
@@ -262,7 +381,13 @@
     align-items: flex-start;
   }
 
-  .accounts-add-button {
+  .accounts-heading-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .accounts-add-button,
+  .accounts-transfer-button {
     min-height: 36px;
     padding: 0 10px;
     white-space: nowrap;

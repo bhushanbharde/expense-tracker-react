@@ -12,11 +12,15 @@ export function useProfileBackup({
   expenses,
   budget,
   categories,
+  accounts,
+  transfers,
   theme,
   replaceData,
   setExpenses,
   setCategories,
   setBudget,
+  setAccounts,
+  setTransfers,
   onThemeChange,
   setError
 }) {
@@ -33,7 +37,7 @@ export function useProfileBackup({
     setImportMessage('');
 
     try {
-      const backup = createBackupPayload({ expenses, budget, categories, theme });
+      const backup = createBackupPayload({ expenses, budget, categories, accounts, transfers, theme });
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const date = new Date();
       const filename = `expense-tracker-backup-${date.toISOString().slice(0, 10)}.json`;
@@ -105,17 +109,23 @@ export function useProfileBackup({
         replaceData({
           expenses: pendingBackup.expenses,
           budget: pendingBackup.budget,
-          categories: pendingBackup.categories
+          categories: pendingBackup.categories,
+          accounts: pendingBackup.accounts,
+          transfers: pendingBackup.transfers
         });
       } else {
         const merged = mergeBackupData({
           backup: pendingBackup,
           expenses,
           categories,
-          budget
+          budget,
+          accounts,
+          transfers
         });
         setExpenses(merged.expenses);
         setCategories(merged.categories);
+        setAccounts?.(merged.accounts);
+        setTransfers?.(merged.transfers);
         if (!budget || Number(budget) <= 0) setBudget(merged.budget);
       }
 

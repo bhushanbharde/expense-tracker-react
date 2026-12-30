@@ -9,11 +9,14 @@ import {
   Smartphone,
   Wallet,
   ArchiveRestore,
-  Archive
+  Archive,
+  ArrowLeftRight,
+  History
 } from 'lucide-react';
 
 import { ACCOUNT_TYPES } from '../services/accountService';
 import { calculateAccountBalance } from '../utils/accountUtils';
+import { toISO } from '../../../services/expenseService';
 import './AccountsManagementSection.css';
 
 const ACCOUNT_ICONS = {
@@ -47,13 +50,25 @@ export default function AccountsManagementSection({
   accounts = [],
   expenses = [],
   transfers = [],
-  setAccounts
+  setAccounts,
+  addTransfer,
+  deleteTransfer
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
   const [showArchived, setShowArchived] = useState(false);
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferForm, setTransferForm] = useState({
+    fromAccountId: '',
+    toAccountId: '',
+    amount: '',
+    date: toISO(new Date()),
+    note: ''
+  });
+  const [transferError, setTransferError] = useState('');
+  const [selectedAccountId, setSelectedAccountId] = useState(null);
 
   const visibleAccounts = useMemo(
     () => accounts.filter((account) => account.isArchived === showArchived),
@@ -142,6 +157,76 @@ export default function AccountsManagementSection({
     )));
   }
 
+  const activeTransferSources = accounts.filter(
+    (account) => !account.isArchived && account.type !== 'credit_card'
+  );
+  const activeTransferDestinations = accounts.filter((account) => !account.isArchived);
+
+  function openTransferModal() {
+    const source = activeTransferSources[0];
+    const destination = activeTransferDestinations.find(
+      (account) => account.id !== source?.id
+    );
+    setTransferForm({
+      fromAccountId: source?.id || '',
+      toAccountId: destination?.id || '',
+      amount: '',
+      date: toISO(new Date()),
+      note: ''
+    });
+    setTransferError('');
+    setTransferModalOpen(true);
+  }
+
+  function handleTransferSubmit(event) {
+    event.preventDefault();
+    setTransferError('');
+    try {
+      addTransfer(transferForm);
+      setTransferModalOpen(false);
+    } catch (transferSubmitError) {
+      setTransferError(transferSubmitError.message || 'Unable to record transfer.');
+    }
+  }
+
+  function getAccountActivity(account) {
+    const accountExpenses = expenses
+      .filter((expense) => expense.accountId === account.id)
+      .map((expense) => ({
+        id: `expense_${expense.id}`,
+        date: expense.date,
+        amount: expense.amount,
+        title: expense.note?.trim() || expense.category,
+        subtitle: `Expense · ${expense.category}`,
+        direction: account.type === 'credit_card' ? 'in' : 'out',
+        kind: 'expense'
+      }));
+
+    const accountTransfers = transfers
+      .filter((transfer) => (
+        transfer.fromAccountId === account.id || transfer.toAccountId === account.id
+      ))
+      .map((transfer) => {
+        const incoming = transfer.toAccountId === account.id;
+        const otherId = incoming ? transfer.fromAccountId : transfer.toAccountId;
+        const otherAccount = accounts.find((item) => item.id === otherId);
+        return {
+          id: transfer.id,
+          date: transfer.date,
+          amount: transfer.amount,
+          title: transfer.note?.trim() || (incoming ? 'Money received' : 'Money sent'),
+          subtitle: `${incoming ? 'Transfer in' : 'Transfer out'} · ${otherAccount?.name || 'Account'}`,
+          direction: account.type === 'credit_card'
+            ? (incoming ? 'out' : 'in')
+            : (incoming ? 'in' : 'out'),
+          kind: 'transfer'
+        };
+      });
+
+    return [...accountExpenses, ...accountTransfers]
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
   return (
     <section className="accounts-management">
       <div className="accounts-management-heading">
@@ -149,10 +234,21 @@ export default function AccountsManagementSection({
           <h3>Your Accounts</h3>
           <p>Manage the places where you keep and spend money.</p>
         </div>
-        <button type="button" className="accounts-add-button" onClick={openAddModal}>
-          <Plus size={17} />
-          Add account
-        </button>
+        <div className="accounts-heading-actions">
+          <button
+            type="button"
+            className="accounts-transfer-button"
+            onClick={openTransferModal}
+            disabled={activeTransferSources.length === 0 || activeTransferDestinations.length < 2}
+          >
+            <ArrowLeftRight size={16} />
+            Transfer
+          </button>
+          <button type="button" className="accounts-add-button" onClick={openAddModal}>
+            <Plus size={17} />
+            Add account
+          </button>
+        </div>
       </div>
 
       <div className="accounts-summary-strip">
@@ -194,8 +290,21 @@ export default function AccountsManagementSection({
                 </span>
                 <strong className="account-item-balance">{formatCurrency(balance)}</strong>
                 {isCreditCard && account.creditLimit != null && (
-                  <span className="account-credit-limit">Credit limit: {formatCurrency(account.creditLimit)}</span>
+                  <>
+                    <span className="account-credit-limit">Credit limit: {formatCurrency(account.creditLimit)}</span>
+                    <span className="account-credit-limit">
+                      Available credit: {formatCurrency(Math.max(0, account.creditLimit - balance))}
+                    </span>
+                  </>
                 )}
+                <button
+                  type="button"
+                  className="account-history-toggle"
+                  onClick={() => setSelectedAccountId((current) => current === account.id ? null : account.id)}
+                >
+                  <History size={14} />
+                  {selectedAccountId === account.id ? 'Hide history' : 'View history'}
+                </button>
               </div>
               <div className="account-item-actions">
                 <button type="button" onClick={() => openEditModal(account)} aria-label={`Edit ${account.name}`}>
@@ -211,10 +320,133 @@ export default function AccountsManagementSection({
                   </button>
                 )}
               </div>
+              {selectedAccountId === account.id && (
+                <div className="account-activity-panel">
+                  <strong>Account history</strong>
+                  {getAccountActivity(account).length === 0 ? (
+                    <p>No activity recorded for this account yet.</p>
+                  ) : getAccountActivity(account).map((activity) => (
+                    <div className="account-activity-row" key={activity.id}>
+                      <div>
+                        <strong>{activity.title}</strong>
+                        <span>{activity.subtitle} · {activity.date}</span>
+                      </div>
+                      <div className="account-activity-value">
+                        <strong className={activity.direction === 'in' ? 'account-activity-in' : ''}>
+                          {activity.direction === 'in' ? '+' : '−'}{formatCurrency(activity.amount)}
+                        </strong>
+                        {activity.kind === 'transfer' && (
+                          <button
+                            type="button"
+                            className="account-transfer-delete"
+                            onClick={() => {
+                              if (window.confirm('Delete this transfer? Account balances will be recalculated.')) {
+                                deleteTransfer(activity.id);
+                              }
+                            }}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           );
         })}
       </div>
+
+      {transferModalOpen && createPortal(
+        <div className="accounts-modal-overlay" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setTransferModalOpen(false);
+        }}>
+          <form className="accounts-modal" onSubmit={handleTransferSubmit}>
+            <div className="accounts-modal-heading">
+              <div>
+                <h3>Transfer money</h3>
+                <p>Move money between your accounts. Transfers are not counted as expenses.</p>
+              </div>
+              <button type="button" className="accounts-modal-close" onClick={() => setTransferModalOpen(false)} aria-label="Close">×</button>
+            </div>
+
+            <label className="accounts-field">
+              <span>From account</span>
+              <select
+                value={transferForm.fromAccountId}
+                onChange={(event) => setTransferForm((current) => ({
+                  ...current,
+                  fromAccountId: event.target.value,
+                  toAccountId: current.toAccountId === event.target.value
+                    ? (activeTransferDestinations.find((account) => account.id !== event.target.value)?.id || '')
+                    : current.toAccountId
+                }))}
+                required
+              >
+                {activeTransferSources.map((account) => (
+                  <option key={account.id} value={account.id}>{account.name}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="accounts-field">
+              <span>To account</span>
+              <select
+                value={transferForm.toAccountId}
+                onChange={(event) => setTransferForm((current) => ({ ...current, toAccountId: event.target.value }))}
+                required
+              >
+                {activeTransferDestinations
+                  .filter((account) => account.id !== transferForm.fromAccountId)
+                  .map((account) => (
+                    <option key={account.id} value={account.id}>{account.name}</option>
+                  ))}
+              </select>
+            </label>
+
+            <label className="accounts-field">
+              <span>Amount</span>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={transferForm.amount}
+                onChange={(event) => setTransferForm((current) => ({ ...current, amount: event.target.value }))}
+                required
+              />
+            </label>
+
+            <label className="accounts-field">
+              <span>Date</span>
+              <input
+                type="date"
+                value={transferForm.date}
+                onChange={(event) => setTransferForm((current) => ({ ...current, date: event.target.value }))}
+                required
+              />
+            </label>
+
+            <label className="accounts-field">
+              <span>Note (optional)</span>
+              <input
+                type="text"
+                maxLength={100}
+                value={transferForm.note}
+                onChange={(event) => setTransferForm((current) => ({ ...current, note: event.target.value }))}
+                placeholder="e.g. Monthly savings"
+              />
+            </label>
+
+            {transferError && <p className="accounts-form-error" role="alert">{transferError}</p>}
+            <div className="accounts-modal-actions">
+              <button type="button" className="accounts-cancel-button" onClick={() => setTransferModalOpen(false)}>Cancel</button>
+              <button type="submit" className="accounts-save-button">Record transfer</button>
+            </div>
+          </form>
+        </div>,
+        document.body
+      )}
 
       {modalOpen && createPortal(
         <div className="accounts-modal-overlay" onMouseDown={(event) => {

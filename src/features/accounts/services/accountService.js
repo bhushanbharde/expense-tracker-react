@@ -77,7 +77,7 @@ export function normalizeTransfer(transfer) {
     fromAccountId === toAccountId ||
     !Number.isFinite(amount) ||
     amount <= 0 ||
-    !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+    !/^\d{4}-\d{2}-\d{2}$/.test(date)
   ) {
     return null;
   }

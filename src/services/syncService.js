@@ -5,11 +5,18 @@ const TX_SIZE = 100; // documents per transaction (Firestore allows up to 500)
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function signature(e) {
-    return [e.date, e.amount, e.category, e.note].join('|');
+    return [e.date, e.amount, e.category, e.note, e.accountId || 'account_default'].join('|');
 }
 
 function settingsSignature(data) {
-    return JSON.stringify([data.budget, data.categories]);
+    return JSON.stringify([data.budget, data.categories, data.accounts || [], data.transfers || []]);
+}
+
+function mergeById(local, remote) {
+    const result = new Map();
+    (Array.isArray(local) ? local : []).forEach(function (item) { if (item && item.id != null) result.set(String(item.id), item); });
+    (Array.isArray(remote) ? remote : []).forEach(function (item) { if (item && item.id != null) result.set(String(item.id), item); });
+    return Array.from(result.values());
 }
 
 function freshState() {
@@ -61,15 +68,16 @@ export function createSync(deps) {
         onUi({ phase: phase, message: message || '', email: user ? (user.email || '') : '', displayName: user ? (user.displayName || '') : '', photoURL: user ? (user.photoURL || '') : '', lastSynced: lastSynced });
     }
 
-    function handleError(err) {
-        const code = err && err.code ? String(err.code) : '';
-        if (code === 'permission-denied') {
-            emit('error', 'Permission denied. Check that your Firestore rules are published.');
-        } else if (code === 'unavailable') {
-            emit('offline');
-        } else {
-            emit('error', 'Sync problem' + (code ? ' (' + code + ')' : '') + '. It will try again.');
-        }
+    function handleError(err, operation = 'Unknown Firestore operation') {
+        console.error('[Firestore Diagnostic]', {
+            operation,
+            code: err?.code,
+            message: err?.message,
+            uid: user?.uid,
+            projectId: sdk.db?.app?.options?.projectId
+        });
+
+        emit('error', operation + ': ' + (err?.code || 'unknown'));
     }
 
     // ---------- Noticing local changes ----------
@@ -142,7 +150,8 @@ export function createSync(deps) {
             amount: Math.round(amount * 100) / 100,
             category: typeof r.category === 'string' && r.category ? r.category.slice(0, 40) : 'Other',
             note: typeof r.note === 'string' ? r.note.slice(0, 80) : '',
-            date: r.date
+            date: r.date,
+            accountId: typeof r.accountId === 'string' && r.accountId ? r.accountId : 'account_default'
         };
     }
 
@@ -212,9 +221,13 @@ export function createSync(deps) {
         const local = app.getData();
         const remoteBudget = Number(r.budget) > 0 ? Number(r.budget) : 0;
         const remoteCats = app.sanitizeCategories(r.categories);
+        const hasRemoteAccounts = Array.isArray(r.accounts);
+        const hasRemoteTransfers = Array.isArray(r.transfers);
+        const remoteAccounts = hasRemoteAccounts ? r.accounts : (local.accounts || []);
+        const remoteTransfers = hasRemoteTransfers ? r.transfers : (local.transfers || []);
         const remoteAt = Number(r.editedAt) || 0;
         if (remoteAt > state.maxAt) state.maxAt = remoteAt;
-        const remoteSig = settingsSignature({ budget: remoteBudget, categories: remoteCats });
+        const remoteSig = settingsSignature({ budget: remoteBudget, categories: remoteCats, accounts: remoteAccounts, transfers: remoteTransfers });
 
         if (state.mergeSettings) {
             // First time with this account on this device: combine both sides instead of picking one
@@ -223,11 +236,15 @@ export function createSync(deps) {
             const extra = remoteCats.filter(function (c) { return !have.has(c.name.toLowerCase()); });
             const merged = {
                 budget: local.budget || remoteBudget,
-                categories: app.sanitizeCategories(local.categories.concat(extra))
+                categories: app.sanitizeCategories(local.categories.concat(extra)),
+                accounts: mergeById(local.accounts || [], remoteAccounts),
+                transfers: mergeById(local.transfers || [], remoteTransfers)
             };
             if (settingsSignature(merged) !== settingsSignature(local)) {
                 local.budget = merged.budget;
                 local.categories = merged.categories;
+                local.accounts = merged.accounts;
+                local.transfers = merged.transfers;
                 app.applyData(local);
             }
             const afterSig = settingsSignature(app.getData());
@@ -249,6 +266,8 @@ export function createSync(deps) {
         if (settingsSignature(local) !== remoteSig) {
             local.budget = remoteBudget;
             local.categories = remoteCats;
+            if (hasRemoteAccounts) local.accounts = remoteAccounts;
+            if (hasRemoteTransfers) local.transfers = remoteTransfers;
             app.applyData(local);
         }
         state.settings = { sig: settingsSignature(app.getData()), at: remoteAt, synced: true };
@@ -287,11 +306,11 @@ export function createSync(deps) {
 
         pushing = true;
         emit(online() ? 'syncing' : 'offline');
-
+        let currentOperation = 'Unknown transaction';
         try {
             const data = app.getData();
             const byId = new Map(data.expenses.map(function (e) { return [String(e.id), e]; }));
-
+            currentOperation = 'Expense write transaction';
             for (let i = 0; i < jobs.length; i += TX_SIZE) {
                 const chunk = jobs.slice(i, i + TX_SIZE);
 
@@ -310,6 +329,7 @@ export function createSync(deps) {
                             if (!e) { job.skip = true; return; }
                             tx.set(refs[k], {
                                 amount: e.amount, category: e.category, note: e.note, date: e.date,
+                                accountId: e.accountId || 'account_default',
                                 deleted: false, editedAt: job.at, syncedAt: sdk.serverTimestamp()
                             });
                         } else {
@@ -330,7 +350,7 @@ export function createSync(deps) {
                 });
                 saveState();
             }
-
+            currentOperation = 'Settings write transaction';
             if (settingsJob) {
                 await sdk.runTransaction(sdk.db, async function (tx) {
                     const ref = sdk.doc(sdk.db, 'users', uid, 'settings', 'main');
@@ -340,6 +360,7 @@ export function createSync(deps) {
                     const latest = app.getData();
                     tx.set(ref, {
                         budget: latest.budget, categories: latest.categories,
+                        accounts: latest.accounts || [], transfers: latest.transfers || [],
                         editedAt: settingsJob.at, syncedAt: sdk.serverTimestamp()
                     });
                 });
@@ -348,7 +369,7 @@ export function createSync(deps) {
             }
         } catch (err) {
             pushing = false;
-            handleError(err);
+            handleError(err, currentOperation);
             schedulePush(RETRY_MS);
             return;
         }
@@ -435,7 +456,7 @@ export function createSync(deps) {
 
             loaded.exp = true;
             maybeReady();
-        }, handleError));
+        }, (err) => handleError(err, 'Expense collection listener')));
 
         unsubs.push(sdk.onSnapshot(sdk.doc(sdk.db, 'users', uid, 'settings', 'main'), function (snap) {
             if (!user || user.uid !== uid) return;
@@ -443,7 +464,7 @@ export function createSync(deps) {
             if (snap.exists()) applyRemoteSettings(snap.data());
             loaded.set = true;
             maybeReady();
-        }, handleError));
+        }, (err) => handleError(err, 'Expense collection listener')));
     }
 
     // ---------- Signing in and out ----------
@@ -451,6 +472,12 @@ export function createSync(deps) {
         stopListeners();
         clearTimeout(pushTimer);
         user = u || null;
+        console.log('[Firebase Diagnostic]', {
+            uid: user?.uid,
+            email: user?.email,
+            projectId: sdk.db?.app?.options?.projectId,
+            databaseId: sdk.db?._databaseId?.database
+        });
         ready = false;
         loaded = { exp: false, set: false };
 

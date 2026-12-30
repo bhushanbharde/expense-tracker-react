@@ -39,13 +39,13 @@ export function ExpenseDataProvider({ children }) {
   const [accounts, setAccounts] = useState(loadAccounts);
   const [transfers, setTransfers] = useState(loadTransfers);
 
-  const dataRef = useRef({ expenses, budget, categories });
+  const dataRef = useRef({ expenses, budget, categories, accounts, transfers });
   const changeListenerRef = useRef(null);
   const pendingRemoteDataRef = useRef(null);
 
   // Persist data and notify sync when local data changes.
   useEffect(() => {
-    const currentData = { expenses, budget, categories };
+    const currentData = { ...dataRef.current, expenses, budget, categories, accounts, transfers };
 
     dataRef.current = currentData;
 
@@ -69,10 +69,12 @@ export function ExpenseDataProvider({ children }) {
     changeListenerRef.current?.();
   }, [expenses, budget, categories]);
 
-  // Persist account and transfer records locally. Cloud sync is added in a later Phase 2 step.
+  // Persist account and transfer records locally and notify cloud sync.
   useEffect(() => {
+    dataRef.current = { ...dataRef.current, accounts, transfers };
     saveAccounts(accounts);
     saveTransfers(transfers);
+    changeListenerRef.current?.();
   }, [accounts, transfers]);
 
   // Apply data received from Firestore.
@@ -95,7 +97,9 @@ export function ExpenseDataProvider({ children }) {
     const nextData = {
       expenses: nextExpenses,
       budget: safeBudget,
-      categories: nextCategories
+      categories: nextCategories,
+      accounts: Array.isArray(data.accounts) ? normalizeAccounts(data.accounts) : dataRef.current.accounts,
+      transfers: Array.isArray(data.transfers) ? normalizeTransfers(data.transfers) : dataRef.current.transfers
     };
 
     // Update immediately so the sync engine sees the latest data.
@@ -106,6 +110,8 @@ export function ExpenseDataProvider({ children }) {
     setExpenses(nextExpenses);
     setBudget(safeBudget);
     setCategories(nextCategories);
+    if (Array.isArray(data.accounts)) setAccounts(nextData.accounts);
+    if (Array.isArray(data.transfers)) setTransfers(nextData.transfers);
   }, []);
 
   // Adapter expected by the original createSync() engine.
@@ -114,7 +120,9 @@ export function ExpenseDataProvider({ children }) {
       return {
         expenses: dataRef.current.expenses,
         budget: dataRef.current.budget,
-        categories: dataRef.current.categories
+        categories: dataRef.current.categories,
+        accounts: dataRef.current.accounts,
+        transfers: dataRef.current.transfers
       };
     },
 
@@ -218,6 +226,68 @@ export function ExpenseDataProvider({ children }) {
     return true;
   }, [expenses]);
 
+  // Record a transfer between two accounts. Transfers are not expenses.
+  const addTransfer = useCallback((data) => {
+    const fromAccountId = String(data.fromAccountId || '');
+    const toAccountId = String(data.toAccountId || '');
+    const amount = Number(data.amount);
+    const date = String(data.date || '');
+
+    if (!accounts.some((account) => account.id === fromAccountId && !account.isArchived)) {
+      throw new Error('Please select an active source account.');
+    }
+
+    if (!accounts.some((account) => account.id === toAccountId && !account.isArchived)) {
+      throw new Error('Please select an active destination account.');
+    }
+
+    if (fromAccountId === toAccountId) {
+      throw new Error('Source and destination accounts must be different.');
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error('Enter a valid transfer amount.');
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new Error('Please select a valid transfer date.');
+    }
+
+    const sourceAccount = accounts.find((account) => account.id === fromAccountId);
+    if (sourceAccount?.type === 'credit_card') {
+      throw new Error('A credit card cannot be used as a transfer source.');
+    }
+
+    let id = `transfer_${Date.now()}`;
+    setTransfers((current) => {
+      while (current.some((transfer) => transfer.id === id)) {
+        id = `transfer_${Date.now()}_${current.length + 1}`;
+      }
+
+      return [
+        ...current,
+        {
+          id,
+          fromAccountId,
+          toAccountId,
+          amount: Math.round(amount * 100) / 100,
+          date,
+          note: String(data.note || '').trim().slice(0, 100),
+          createdAt: new Date().toISOString()
+        }
+      ];
+    });
+
+    return true;
+  }, [accounts]);
+
+  const deleteTransfer = useCallback((id) => {
+    const exists = transfers.some((transfer) => transfer.id === id);
+    if (!exists) throw new Error('This transfer could not be found.');
+    setTransfers((current) => current.filter((transfer) => transfer.id !== id));
+    return true;
+  }, [transfers]);
+
   // Delete an expense.
   const deleteExpense = useCallback((id) => {
     const expense = expenses.find(
@@ -276,9 +346,7 @@ export function ExpenseDataProvider({ children }) {
   const replaceData = useCallback((data) => {
     pendingRemoteDataRef.current = null;
 
-    const nextAccounts = Array.isArray(data.accounts)
-      ? normalizeAccounts(data.accounts)
-      : loadAccounts();
+    const nextAccounts = normalizeAccounts(data.accounts);
     const nextTransfers = normalizeTransfers(data.transfers);
     const nextExpenses = Array.isArray(data.expenses)
       ? data.expenses.map((expense) => ({
@@ -289,6 +357,7 @@ export function ExpenseDataProvider({ children }) {
 
     setAccounts(nextAccounts);
     setTransfers(nextTransfers);
+    dataRef.current = { ...dataRef.current, accounts: nextAccounts, transfers: nextTransfers };
 
     const nextBudget = Number(data.budget);
     const safeBudget =
@@ -314,6 +383,8 @@ export function ExpenseDataProvider({ children }) {
     setBudget,
     setCategories,
     addExpense,
+    addTransfer,
+    deleteTransfer,
     updateExpense,
     deleteExpense,
     undoDeleteExpense,
@@ -326,6 +397,8 @@ export function ExpenseDataProvider({ children }) {
     accounts,
     transfers,
     addExpense,
+    addTransfer,
+    deleteTransfer,
     updateExpense,
     deleteExpense,
     undoDeleteExpense,
