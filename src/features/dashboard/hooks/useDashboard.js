@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useExpenseData } from '../../../context/ExpenseDataContext';
+import { useExpenseData } from '../../../context/useExpenseData';
 import {
     calculateDashboardBudget, calculateDashboardData,
     changeDashboardPeriodDate, getDashboardPeriodRange

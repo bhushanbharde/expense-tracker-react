@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useExpenseData } from '../../../context/ExpenseDataContext';
+import { useExpenseData } from '../../../context/useExpenseData';
 import { getAllCategories } from '../../categories/services/categoryService';
 import { calculateInsights } from '../utils/insightsUtils';
 

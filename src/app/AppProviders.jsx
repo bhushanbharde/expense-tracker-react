@@ -1,6 +1,6 @@
-import { AuthProvider } from '../context/AuthContext';
-import { ExpenseDataProvider } from '../context/ExpenseDataContext';
-import { SyncProvider } from '../context/SyncContext';
+import { AuthProvider } from '../context/useAuth';
+import { ExpenseDataProvider } from '../context/useExpenseData';
+import { SyncProvider } from '../context/useSync';
 
 /**
  * Keeps application-wide provider composition out of the React entry point.

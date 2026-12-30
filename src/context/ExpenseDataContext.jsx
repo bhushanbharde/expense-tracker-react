@@ -1,7 +1,5 @@
 
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -21,8 +19,9 @@ import {
   saveCustomCategories,
   cleanCustomList
 } from '../features/categories/services/categoryService';
+import { ExpenseDataContext } from './ExpenseDataContextValue';
 
-const ExpenseDataContext = createContext(null);
+
 
 export function ExpenseDataProvider({ children }) {
   const [expenses, setExpenses] = useState(loadExpenses);
@@ -281,16 +280,4 @@ export function ExpenseDataProvider({ children }) {
       {children}
     </ExpenseDataContext.Provider>
   );
-}
-
-export function useExpenseData() {
-  const context = useContext(ExpenseDataContext);
-
-  if (!context) {
-    throw new Error(
-      'useExpenseData must be used inside ExpenseDataProvider.'
-    );
-  }
-
-  return context;
 }

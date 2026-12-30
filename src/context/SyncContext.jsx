@@ -1,7 +1,5 @@
 
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -10,9 +8,10 @@ import {
 
 import { createSync } from '../services/syncService';
 import { syncSdk } from '../services/firebaseSyncAdapter';
-import { useExpenseData } from './ExpenseDataContext';
+import { useExpenseData } from './useExpenseData';
+import { SyncContext } from './SyncContextValue';
 
-const SyncContext = createContext(null);
+
 
 export function SyncProvider({ children }) {
   const { syncApp } = useExpenseData();
@@ -69,14 +68,4 @@ export function SyncProvider({ children }) {
       {children}
     </SyncContext.Provider>
   );
-}
-
-export function useSync() {
-  const context = useContext(SyncContext);
-
-  if (!context) {
-    throw new Error('useSync must be used inside SyncProvider.');
-  }
-
-  return context;
 }

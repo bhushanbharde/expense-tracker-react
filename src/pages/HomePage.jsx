@@ -133,6 +133,7 @@ export default function HomePage({ onNavigate, onOpenBudget, onOpenCategories, t
 
             {isExpenseFormOpen && createPortal(
                 <ExpenseForm
+                  key={`${isExpenseFormOpen ? 'open' : 'closed'}-${selectedExpense?.id ?? 'new'}`}
                     isOpen={isExpenseFormOpen}
                     onClose={() => {
                         setIsExpenseFormOpen(false);

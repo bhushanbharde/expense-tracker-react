@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
-import { useExpenseData } from '../../context/ExpenseDataContext';
+import { useExpenseData } from '../../context/useExpenseData';
 import { getAllCategories } from '../../features/categories/services/categoryService';
 import { toISO } from '../../services/expenseService';
 
@@ -22,29 +22,17 @@ function ExpenseForm({
   const allCategories = getAllCategories(customCategories);
   const isEditing = Boolean(initialExpense);
 
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Food');
-  const [date, setDate] = useState(toISO(new Date()));
-  const [note, setNote] = useState('');
+  const [amount, setAmount] = useState(() =>
+    initialExpense ? String(initialExpense.amount) : ''
+  );
+  const [category, setCategory] = useState(() =>
+    initialExpense?.category || 'Food'
+  );
+  const [date, setDate] = useState(() =>
+    initialExpense?.date || toISO(new Date())
+  );
+  const [note, setNote] = useState(() => initialExpense?.note || '');
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    if (initialExpense) {
-      setAmount(String(initialExpense.amount));
-      setCategory(initialExpense.category);
-      setDate(initialExpense.date);
-      setNote(initialExpense.note || '');
-    } else {
-      setAmount('');
-      setCategory('Food');
-      setDate(toISO(new Date()));
-      setNote('');
-    }
-
-    setError('');
-  }, [isOpen, initialExpense]);
 
   useEffect(() => {
     if (!isOpen) return;

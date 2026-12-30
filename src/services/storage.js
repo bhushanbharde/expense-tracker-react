@@ -13,7 +13,7 @@ export function readJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
-  } catch (error) {
+  } catch {
     return fallback;
   }
 }
@@ -23,7 +23,7 @@ export function writeJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
@@ -32,7 +32,7 @@ export function writeJSON(key, value) {
 export function readValue(key, fallback = null) {
   try {
     return localStorage.getItem(key) ?? fallback;
-  } catch (error) {
+  } catch {
     return fallback;
   }
 }
@@ -42,7 +42,7 @@ export function writeValue(key, value) {
   try {
     localStorage.setItem(key, String(value));
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
@@ -52,7 +52,7 @@ export function removeValue(key) {
   try {
     localStorage.removeItem(key);
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }

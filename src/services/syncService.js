@@ -1,5 +1,4 @@
 const STATE_KEY = 'expense-tracker:sync';
-const SDK_CACHE = 'expense-tracker-sdk-v1'; // the same name is used in sw.js
 const PUSH_DELAY_MS = 800;
 const RETRY_MS = 30000;
 const TX_SIZE = 100; // documents per transaction (Firestore allows up to 500)
@@ -50,12 +49,12 @@ export function createSync(deps) {
         try {
             const saved = JSON.parse(storage.getItem(STATE_KEY));
             if (saved && typeof saved === 'object') return Object.assign(freshState(), saved);
-        } catch (err) { /* start fresh */ }
+        } catch { /* start fresh */ }
         return freshState();
     }
 
     function saveState() {
-        try { storage.setItem(STATE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
+        try { storage.setItem(STATE_KEY, JSON.stringify(state)); } catch { /* ignore */ }
     }
 
     function emit(phase, message) {
@@ -362,7 +361,7 @@ export function createSync(deps) {
 
     // ---------- Listening for changes from other devices ----------
     function stopListeners() {
-        unsubs.forEach(function (fn) { try { fn(); } catch (err) { /* ignore */ } });
+        unsubs.forEach(function (fn) { try { fn(); } catch { /* ignore */ } });
         unsubs = [];
     }
 

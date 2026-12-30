@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, X, Download } from 'lucide-react';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { signInWithGoogle, signOutUser } from '../services/authService';
-import { useExpenseData } from '../context/ExpenseDataContext';
-import { useSync } from '../context/SyncContext';
+import { useExpenseData } from '../context/useExpenseData';
+import { useSync } from '../context/useSync';
 import { useProfileBudget } from '../features/profile/hooks/useProfileBudget';
 import { useProfileBackup } from '../features/profile/hooks/useProfileBackup';
 import { useProfilePdfReport } from '../features/profile/hooks/useProfilePdfReport';
