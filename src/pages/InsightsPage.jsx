@@ -5,7 +5,7 @@ import { useExpenseData } from '../context/ExpenseDataContext';
 import {
     getAllCategories,
     getCategoryColorStyle
-} from '../services/categoryService';
+} from '../features/categories/services/categoryService';
 
 import './InsightsPage.css';
 

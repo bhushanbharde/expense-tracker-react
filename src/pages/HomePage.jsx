@@ -20,11 +20,11 @@ import { useExpenseData } from '../context/ExpenseDataContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import CategoryBadge from '../components/categories/CategoryBadge';
+import CategoryBadge from '../features/categories/components/CategoryBadge';
 
 import {
   getCategoryColorStyle
-} from '../services/categoryService';
+} from '../features/categories/services/categoryService';
 
 // ---------- Formatting Helpers ----------
 

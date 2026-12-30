@@ -14,11 +14,11 @@ import './TransactionsPage.css';
 import { toISO } from '../services/expenseService';
 import { useExpenseData } from '../context/ExpenseDataContext';
 import { createPortal } from 'react-dom';
-import CategoryBadge from '../components/categories/CategoryBadge';
+import CategoryBadge from '../features/categories/components/CategoryBadge';
 import {
   getAllCategories,
   getCategoryColorStyle
-} from '../services/categoryService';
+} from '../features/categories/services/categoryService';
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {

@@ -20,7 +20,7 @@ import {
   loadCustomCategories,
   saveCustomCategories,
   cleanCustomList
-} from '../services/categoryService';
+} from '../features/categories/services/categoryService';
 
 const ExpenseDataContext = createContext(null);
 

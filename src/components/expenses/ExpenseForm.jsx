@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 import { useExpenseData } from '../../context/ExpenseDataContext';
-import { getAllCategories } from '../../services/categoryService';
+import { getAllCategories } from '../../features/categories/services/categoryService';
 import { toISO } from '../../services/expenseService';
 
 import './ExpenseForm.css';
