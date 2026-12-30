@@ -1,20 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { getStoredTheme, normalizeTheme, THEME_STORAGE_KEY } from '../app/themeConfig';
 
-/**
- * Owns the active theme, persistence and browser theme-color metadata.
- * Theme colors themselves are defined in styles/tokens.css.
- */
-export default function useTheme() {
+const ThemeContext = createContext(null);
+
+/** Owns the active theme, persistence and browser theme-color metadata. */
+export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     const initialTheme = getStoredTheme();
-
-    // Apply synchronously during initialization to avoid a light-theme flash.
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.theme = initialTheme;
     }
-
     return initialTheme;
   });
 
@@ -41,5 +37,14 @@ export default function useTheme() {
     setTheme(normalizeTheme(nextTheme));
   }, []);
 
-  return { theme, changeTheme };
+  const value = useMemo(() => ({ theme, changeTheme }), [theme, changeTheme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export default function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within ThemeProvider.');
+  }
+  return context;
 }

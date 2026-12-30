@@ -1,16 +1,16 @@
 import { AuthProvider } from '../context/AuthContext';
 import { ExpenseDataProvider } from '../context/ExpenseDataContext';
 import { SyncProvider } from '../context/SyncContext';
+import { ThemeProvider } from '../hooks/useTheme';
 
-/**
- * Keeps application-wide provider composition out of the React entry point.
- * Add new global providers here only when multiple features need their state.
- */
+/** Keeps application-wide provider composition out of the React entry point. */
 export default function AppProviders({ children }) {
   return (
     <AuthProvider>
       <ExpenseDataProvider>
-        <SyncProvider>{children}</SyncProvider>
+        <ThemeProvider>
+          <SyncProvider>{children}</SyncProvider>
+        </ThemeProvider>
       </ExpenseDataProvider>
     </AuthProvider>
   );

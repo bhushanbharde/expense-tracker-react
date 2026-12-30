@@ -8,9 +8,11 @@ function signature(e) {
     return [e.date, e.amount, e.category, e.note, e.accountId || 'account_default'].join('|');
 }
 
-function settingsSignature(data) {
-    return JSON.stringify([data.budget, data.categories, data.accounts || [], data.transfers || []]);
+function settingsSignature(data, theme) {
+    return JSON.stringify([data.budget, data.categories, data.accounts || [], data.transfers || [], theme || '']);
 }
+
+const VALID_THEMES = new Set(['light', 'purple', 'blue', 'graphite', 'zen', 'green', 'anime', 'ghibli', 'onepiece']);
 
 function mergeById(local, remote) {
     const result = new Map();
@@ -113,7 +115,7 @@ export function createSync(deps) {
             });
         }
 
-        const sSig = settingsSignature(data);
+        const sSig = settingsSignature(data, typeof deps.getTheme === 'function' ? deps.getTheme() : '');
         if (!state.settings || state.settings.sig !== sSig) {
             state.settings = { sig: sSig, at: stamp, synced: false };
             stamped = true;
@@ -227,7 +229,10 @@ export function createSync(deps) {
         const remoteTransfers = hasRemoteTransfers ? r.transfers : (local.transfers || []);
         const remoteAt = Number(r.editedAt) || 0;
         if (remoteAt > state.maxAt) state.maxAt = remoteAt;
-        const remoteSig = settingsSignature({ budget: remoteBudget, categories: remoteCats, accounts: remoteAccounts, transfers: remoteTransfers });
+        const hasRemoteTheme = typeof r.theme === 'string' && VALID_THEMES.has(r.theme);
+        const localTheme = typeof deps.getTheme === 'function' ? deps.getTheme() : '';
+        const remoteTheme = hasRemoteTheme ? r.theme : localTheme;
+        const remoteSig = settingsSignature({ budget: remoteBudget, categories: remoteCats, accounts: remoteAccounts, transfers: remoteTransfers }, remoteTheme);
 
         if (state.mergeSettings) {
             // First time with this account on this device: combine both sides instead of picking one
@@ -238,16 +243,20 @@ export function createSync(deps) {
                 budget: local.budget || remoteBudget,
                 categories: app.sanitizeCategories(local.categories.concat(extra)),
                 accounts: mergeById(local.accounts || [], remoteAccounts),
-                transfers: mergeById(local.transfers || [], remoteTransfers)
+                transfers: mergeById(local.transfers || [], remoteTransfers),
+                theme: hasRemoteTheme ? remoteTheme : localTheme
             };
-            if (settingsSignature(merged) !== settingsSignature(local)) {
+            if (settingsSignature(merged, merged.theme) !== settingsSignature(local, localTheme)) {
                 local.budget = merged.budget;
                 local.categories = merged.categories;
                 local.accounts = merged.accounts;
                 local.transfers = merged.transfers;
                 app.applyData(local);
             }
-            const afterSig = settingsSignature(app.getData());
+            if (hasRemoteTheme && merged.theme !== localTheme && typeof deps.applyTheme === 'function') {
+                deps.applyTheme(merged.theme);
+            }
+            const afterSig = settingsSignature(app.getData(), typeof deps.getTheme === 'function' ? deps.getTheme() : '');
             if (afterSig === remoteSig) {
                 state.settings = { sig: afterSig, at: remoteAt, synced: true };
             } else {
@@ -263,14 +272,17 @@ export function createSync(deps) {
         const localAt = state.settings && !state.settings.synced ? state.settings.at : 0;
         if (localAt > remoteAt) return;
 
-        if (settingsSignature(local) !== remoteSig) {
+        if (settingsSignature(local, localTheme) !== remoteSig) {
             local.budget = remoteBudget;
             local.categories = remoteCats;
             if (hasRemoteAccounts) local.accounts = remoteAccounts;
             if (hasRemoteTransfers) local.transfers = remoteTransfers;
             app.applyData(local);
         }
-        state.settings = { sig: settingsSignature(app.getData()), at: remoteAt, synced: true };
+        if (hasRemoteTheme && remoteTheme !== localTheme && typeof deps.applyTheme === 'function') {
+            deps.applyTheme(remoteTheme);
+        }
+        state.settings = { sig: settingsSignature(app.getData(), typeof deps.getTheme === 'function' ? deps.getTheme() : ''), at: remoteAt, synced: true };
         saveState();
     }
 
@@ -361,6 +373,7 @@ export function createSync(deps) {
                     tx.set(ref, {
                         budget: latest.budget, categories: latest.categories,
                         accounts: latest.accounts || [], transfers: latest.transfers || [],
+                        theme: typeof deps.getTheme === 'function' ? deps.getTheme() : undefined,
                         editedAt: settingsJob.at, syncedAt: sdk.serverTimestamp()
                     });
                 });
@@ -464,7 +477,7 @@ export function createSync(deps) {
             if (snap.exists()) applyRemoteSettings(snap.data());
             loaded.set = true;
             maybeReady();
-        }, (err) => handleError(err, 'Expense collection listener')));
+        }, (err) => handleError(err, 'Settings document listener')));
     }
 
     // ---------- Signing in and out ----------
@@ -515,6 +528,11 @@ export function createSync(deps) {
 
     async function signOut() {
         try { await sdk.signOut(sdk.auth); } catch (err) { handleError(err); }
+    }
+
+    function localChanged() {
+        scan();
+        if (ready) schedulePush();
     }
 
     function syncNow() {
@@ -573,6 +591,7 @@ export function createSync(deps) {
         signIn: signIn,
         signOut: signOut,
         syncNow: syncNow,
+        localChanged: localChanged,
         connectivityChanged: connectivityChanged,
         getState: function () { return state; }
     };
