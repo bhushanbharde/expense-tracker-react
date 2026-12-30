@@ -23,12 +23,12 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 24px 24px 20px;
-  border-bottom: 1px solid var(--border-default, #E4E6F0);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .expense-form-header h2 {
   margin: 0;
-  color: var(--text-primary, #141432);
+  color: var(--text-primary);
   font-size: 20px;
   font-weight: 600;
   line-height: 28px;
@@ -36,7 +36,7 @@
 
 .expense-form-header p {
   margin: 4px 0 0;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -75,7 +75,7 @@
 }
 
 .expense-form-field label {
-  color: var(--text-primary, #141432);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
 }
@@ -86,7 +86,7 @@
   width: 100%;
   min-height: 46px;
   padding: 0 13px;
-  border: 1px solid var(--border-default, #E4E6F0);
+  border: 1px solid var(--border-default);
   border-radius: 10px;
   outline: none;
   background: var(--bg-surface);
@@ -98,7 +98,7 @@
 
 .expense-form-field input:focus,
 .expense-form-field select:focus {
-  border-color: var(--brand-primary, #5B4CF5);
+  border-color: var(--brand-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb,
       var(--brand-primary) 16%,
       transparent);
@@ -109,19 +109,19 @@
   align-items: center;
   min-height: 54px;
   padding: 0 14px;
-  border: 1px solid var(--border-default, #E4E6F0);
+  border: 1px solid var(--border-default);
   border-radius: 10px;
 }
 
 .expense-amount-input:focus-within {
-  border-color: var(--brand-primary, #5B4CF5);
+  border-color: var(--brand-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb,
       var(--brand-primary) 16%,
       transparent);
 }
 
 .expense-amount-input span {
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   font-size: 20px;
   font-weight: 600;
 }
@@ -143,7 +143,7 @@
 
 .expense-form-optional {
   margin-left: 5px;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 400;
 }
@@ -157,7 +157,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 24px 24px;
-  border-top: 1px solid var(--border-default, #E4E6F0);
+  border-top: 1px solid var(--border-default);
 }
 
 .expense-form-actions button {

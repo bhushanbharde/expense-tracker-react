@@ -7,15 +7,15 @@
 .settings-section h3 {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   margin: 0 0 12px;
 }
 
 .settings-card {
-  background: var(--bg-surface, #FFFFFF);
+  background: var(--bg-surface);
   border-radius: 20px;
   padding: 12px 18px;
-  border: 1px solid var(--border-default, #E4E6F0);
+  border: 1px solid var(--border-default);
 }
 
 .settings-option {
@@ -33,8 +33,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 13px;
-  background: var(--brand-primary-soft, #EEECFF);
-  color: var(--brand-primary, #5B4CF5);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
 }
 
 .settings-option-content {
@@ -45,14 +45,14 @@
 .settings-option-content h4 {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #141432);
+  color: var(--text-primary);
   margin: 0 0 5px;
 }
 
 .settings-option-content p {
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -72,10 +72,10 @@
   gap: 8px;
   min-width: 110px;
   /* padding: 10px 14px; */
-  border: 1px solid var(--border-default, #E4E6F0);
+  border: 1px solid var(--border-default);
   border-radius: 11px;
   background: transparent;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -84,9 +84,9 @@
 }
 
 .settings-theme-button.active {
-  background: var(--brand-primary-soft, #EEECFF);
-  border-color: var(--brand-primary, #5B4CF5);
-  color: var(--brand-primary, #5B4CF5);
+  background: var(--brand-primary-soft);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
 }
 
 .settings-theme-button:active {
@@ -97,7 +97,7 @@
 
 .settings-theme-button:focus-visible,
 .settings-install-button:focus-visible {
-  outline: 2px solid var(--brand-primary, #5B4CF5);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 3px;
 }
 
@@ -111,7 +111,7 @@
   padding: 10px 15px;
   border: none;
   border-radius: 10px;
-  background: var(--brand-primary, #5B4CF5);
+  background: var(--brand-primary);
   color: var(--text-inverse);
   font-size: 13px;
   font-weight: 600;
@@ -128,7 +128,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--status-success, #16A34A);
+  color: var(--status-success);
   font-size: 13px;
   font-weight: 600;
   flex-shrink: 0;
@@ -137,26 +137,26 @@
 /* Installation instructions */
 
 .settings-install-note {
-  border-top: 1px solid var(--border-default, #E4E6F0);
+  border-top: 1px solid var(--border-default);
   padding: 14px 0 4px;
   margin-top: 10px;
 }
 
 .settings-install-note strong {
   font-size: 14px;
-  color: var(--text-primary, #141432);
+  color: var(--text-primary);
 }
 
 .settings-install-note p {
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-secondary, #6B6F8A);
+  color: var(--text-secondary);
 }
 
 .settings-install-note button {
   border: none;
   background: transparent;
-  color: var(--brand-primary, #5B4CF5);
+  color: var(--brand-primary);
   font-weight: 600;
   cursor: pointer;
   padding: 5px 0;

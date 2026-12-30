@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import useTheme from '../../hooks/useTheme';
 
 import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
@@ -11,52 +12,6 @@ import TransactionsPage from '../../pages/TransactionsPage';
 import SettingsPage from '../../pages/SettingsPage';
 import InsightsPage from '../../pages/InsightsPage';
 
-
-const THEME_KEY = 'expense-tracker:theme';
-
-const VALID_THEMES = [
-  'light',
-  'purple',
-  'blue',
-  'graphite',
-  'zen',
-  'green',
-  'anime',
-  'ghibli',
-  'onepiece'
-];
-
-const THEME_COLORS = {
-  light: '#F6F7FB',
-  purple: '#171020',
-  blue: '#0D1726',
-  graphite: '#181818',
-  zen: '#F7F2EB',
-  green: '#101C17',
-  anime: '#F9F7FC',
-  ghibli: '#F7F5EC',
-  onepiece: '#FFF8EB',
-};
-
-// Support previously saved theme preferences.
-function normalizeTheme(savedTheme) {
-  if (savedTheme === 'dark') {
-    return 'purple';
-  }
-
-  return VALID_THEMES.includes(savedTheme)
-    ? savedTheme
-    : 'light';
-}
-
-function getInitialTheme() {
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  const initialTheme = normalizeTheme(savedTheme);
-
-  document.documentElement.dataset.theme = initialTheme;
-
-  return initialTheme;
-}
 
 const pageDetails = {
   home: {
@@ -87,7 +42,7 @@ function AppShell() {
 
   const currentPage = pageDetails[activePage];
 
-  const [theme, setTheme] = useState(getInitialTheme);
+  const { theme, changeTheme } = useTheme();
 
   const [installPrompt, setInstallPrompt] = useState(null);
 
@@ -95,29 +50,6 @@ function AppShell() {
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true
   ));
-
-  // Apply and persist the selected theme globally.
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-
-    localStorage.setItem(THEME_KEY, theme);
-
-    const themeColor = document.querySelector(
-      'meta[name="theme-color"]'
-    );
-
-    if (themeColor) {
-      themeColor.setAttribute(
-        'content',
-        THEME_COLORS[theme]
-      );
-    }
-  }, [theme]);
-
-  // Handle theme changes and normalize legacy identifiers.
-  function handleThemeChange(nextTheme) {
-    setTheme(normalizeTheme(nextTheme));
-  }
 
   // PWA installation handling.
   useEffect(() => {
@@ -202,7 +134,7 @@ function AppShell() {
             {activePage === 'profile' && (
               <ProfilePage
                 theme={theme}
-                onThemeChange={handleThemeChange}
+                onThemeChange={changeTheme}
                 initialSection={profileSection}
               />
             )}
@@ -218,7 +150,7 @@ function AppShell() {
                 installPrompt={installPrompt}
                 isAppInstalled={isAppInstalled}
                 theme={theme}
-                onThemeChange={handleThemeChange}
+                onThemeChange={changeTheme}
               />
             )}
 

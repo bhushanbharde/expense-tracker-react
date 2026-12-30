@@ -6,6 +6,7 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
+  --theme-color: #F6F7FB;
 
   /* Brand */
   --brand-primary: #5B4CF5;
@@ -43,6 +44,27 @@
   --summary-gradient-end: #9585FF;
   --summary-shadow: rgba(81, 66, 232, 0.16);
 
+  /* Shared component semantics */
+  --text-on-summary: #FFFFFF;
+  --summary-overlay-border: rgba(255, 255, 255, 0.2);
+  --summary-overlay-border-strong: rgba(255, 255, 255, 0.22);
+  --summary-overlay-soft: rgba(255, 255, 255, 0.12);
+  --summary-overlay-medium: rgba(255, 255, 255, 0.24);
+  --summary-text-muted: rgba(255, 255, 255, 0.78);
+  --summary-text-strong: rgba(255, 255, 255, 0.9);
+  --summary-text-subtle: rgba(255, 255, 255, 0.68);
+  --summary-decoration-soft: rgba(255, 255, 255, 0.07);
+  --summary-decoration-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Theme artwork headers */
+  --header-overlay-strong: rgba(249, 247, 252, 0.38);
+  --header-overlay-medium: rgba(249, 247, 252, 0.2);
+  --header-overlay-soft: rgba(249, 247, 252, 0.04);
+  --header-title-color: var(--text-primary);
+  --header-subtitle-color: var(--text-secondary);
+  --header-text-shadow: rgba(255, 255, 255, 0.25);
+  --header-text-shadow-strong: rgba(255, 255, 255, 0.35);
+
   /* Typography */
   --font-family: "Inter", sans-serif;
 
@@ -69,6 +91,7 @@
 
 :root[data-theme="purple"] {
   color-scheme: dark;
+  --theme-color: #171020;
 
   /* Brand */
   --brand-primary: #A78BFA;
@@ -115,6 +138,7 @@
 
 :root[data-theme="blue"] {
   color-scheme: dark;
+  --theme-color: #0D1726;
 
   /* Brand */
   --brand-primary: #38BDF8;
@@ -160,6 +184,7 @@
 
 :root[data-theme="graphite"] {
   color-scheme: dark;
+  --theme-color: #181818;
 
   /* Brand */
   --brand-primary: #D4D4D8;
@@ -205,6 +230,7 @@
 
 :root[data-theme="zen"] {
   color-scheme: light;
+  --theme-color: #F7F2EB;
 
   /* Brand */
   --brand-primary: #9A6548;
@@ -250,6 +276,7 @@
 
 :root[data-theme="green"] {
   color-scheme: dark;
+  --theme-color: #101C17;
 
   /* Brand */
   --brand-primary: #4ADE80;
@@ -295,6 +322,7 @@
 
 :root[data-theme="anime"] {
   color-scheme: light;
+  --theme-color: #F9F7FC;
 
 /* Primary brand */
 --brand-primary: #FF1685;
@@ -331,6 +359,13 @@
 --summary-gradient-middle: #E52BCE;
 --summary-gradient-end: #7B2CFF;
 --summary-shadow: rgba(255, 22, 133, 0.25);
+  --header-overlay-strong: rgba(249, 247, 252, 0.38);
+  --header-overlay-medium: rgba(249, 247, 252, 0.2);
+  --header-overlay-soft: rgba(249, 247, 252, 0.04);
+  --header-title-color: #21164D;
+  --header-subtitle-color: #705A91;
+  --header-text-shadow: rgba(255, 255, 255, 0.25);
+  --header-text-shadow-strong: rgba(255, 255, 255, 0.35);
 }
 
 
@@ -340,6 +375,7 @@
 
 :root[data-theme="ghibli"] {
   color-scheme: light;
+  --theme-color: #F7F5EC;
 
   --brand-primary: #648B70;
   --brand-primary-dark: #4D7259;
@@ -369,10 +405,18 @@
   --summary-gradient-middle: #83A68A;
   --summary-gradient-end: #B4B98B;
   --summary-shadow: rgba(83, 126, 91, 0.18);
+  --header-overlay-strong: rgba(247, 245, 236, 0.38);
+  --header-overlay-medium: rgba(247, 245, 236, 0.2);
+  --header-overlay-soft: rgba(247, 245, 236, 0.04);
+  --header-title-color: #29382F;
+  --header-subtitle-color: #354C3B;
+  --header-text-shadow: rgba(255, 255, 255, 0.25);
+  --header-text-shadow-strong: rgba(255, 255, 255, 0.35);
 }
 
 :root[data-theme="onepiece"] {
   color-scheme: light;
+  --theme-color: #FFF8EB;
 
   --brand-primary: #087EBA;
   --brand-primary-dark: #056494;
@@ -403,4 +447,41 @@
   --summary-gradient-middle: #18B6A4;
   --summary-gradient-end: #F5B82E;
   --summary-shadow: rgba(8, 126, 186, 0.22);
+
+  /* One Piece / Grand Line component palette */
+  --onepiece-blue: #087EBA;
+  --onepiece-blue-deep: #056494;
+  --onepiece-blue-dark: #075985;
+  --onepiece-teal: #18B6A4;
+  --onepiece-navy: #17324D;
+  --onepiece-gold: #F5B82E;
+  --onepiece-gold-light: #FFD166;
+  --onepiece-gold-muted: #C49A42;
+  --onepiece-cream: #FFFCF5;
+  --onepiece-cream-page: #FFF8EB;
+  --onepiece-cream-muted: #FFF0D4;
+  --onepiece-cream-deep: #FCE8BD;
+  --onepiece-border: #EAD9B9;
+  --onepiece-sky: #DDF3FF;
+  --onepiece-sky-border: #B8DFF2;
+  --onepiece-gold-border: #E5B33D;
+  --onepiece-text-muted: #64778A;
+  --onepiece-gold-border-soft: rgba(245, 184, 46, 0.35);
+  --onepiece-gold-border-subtle: rgba(245, 184, 46, 0.2);
+  --onepiece-gold-surface-soft: rgba(245, 184, 46, 0.09);
+  --onepiece-gold-border-strong: rgba(245, 184, 46, 0.55);
+  --onepiece-blue-shadow: rgba(8, 126, 186, 0.22);
+  --onepiece-card-shadow: rgba(23, 50, 77, 0.06);
+  --onepiece-modal-shadow: rgba(23, 50, 77, 0.14);
+  --onepiece-focus-ring: rgba(8, 126, 186, 0.12);
+  --onepiece-gold-inset: rgba(245, 184, 46, 0.06);
+  --onepiece-gold-surface: rgba(245, 184, 46, 0.18);
+
+  --header-overlay-strong: rgba(255, 248, 235, 0.82);
+  --header-overlay-medium: rgba(255, 248, 235, 0.55);
+  --header-overlay-soft: rgba(255, 248, 235, 0.08);
+  --header-title-color: #17324D;
+  --header-subtitle-color: #294E69;
+  --header-text-shadow: rgba(255, 255, 255, 0.25);
+  --header-text-shadow-strong: rgba(255, 255, 255, 0.4);
 }
