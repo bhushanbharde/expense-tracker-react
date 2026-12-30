@@ -67,7 +67,7 @@ function getMonthRange(offset = 0) {
 
 const PAGE_SIZE = 50;
 
-export default function TransactionsPage() {
+export default function TransactionsPage({theme}) {
   const {
     expenses,
     categories: customCategories
@@ -440,7 +440,15 @@ export default function TransactionsPage() {
 
       <div className="transaction-summary">
         <div className="transaction-summary-icon">
-          <SlidersHorizontal size={19} />
+          {theme === 'onepiece' ? (
+            <img
+              src="/images/theme-icons/treasure-chest.png"
+              alt=""
+              className="theme-custom-icon"
+            />
+          ) : (
+            <SlidersHorizontal size={19} />
+          )}
         </div>
 
         <div>

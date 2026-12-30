@@ -196,7 +196,7 @@ function AppShell() {
             )}
 
             {activePage === 'transactions' && (
-              <TransactionsPage />
+              <TransactionsPage theme={theme} />
             )}
 
             {activePage === 'profile' && (

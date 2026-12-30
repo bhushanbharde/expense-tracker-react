@@ -71,7 +71,7 @@
   justify-content: center;
   gap: 8px;
   min-width: 110px;
-  padding: 10px 14px;
+  /* padding: 10px 14px; */
   border: 1px solid var(--border-default, #E4E6F0);
   border-radius: 11px;
   background: transparent;
@@ -186,4 +186,16 @@
     padding: 9px 11px;
     font-size: 12px;
   }
+}
+
+.settings-theme-button .theme-custom-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.settings-option-icon .theme-custom-icon {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
 }

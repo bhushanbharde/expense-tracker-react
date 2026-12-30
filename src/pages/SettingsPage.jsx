@@ -10,21 +10,22 @@ import {
   Circle,
   Leaf,
   Sparkles,
-  Compass
+  Compass,
+  Ship
 } from 'lucide-react';
 
 import './SettingsPage.css';
 
 const THEME_OPTIONS = [
-  { id: 'light', label: 'Light', Icon: Sun },
-  { id: 'purple', label: 'Deep Purple', Icon: Moon },
-  { id: 'blue', label: 'Ocean Blue', Icon: Waves },
-  { id: 'graphite', label: 'Graphite Dark', Icon: Circle },
-  { id: 'zen', label: 'Zen White', Icon: Sparkles },
-  { id: 'green', label: 'Forest Green', Icon: Leaf },
-  { id: 'anime', label: 'Anime Dream', Icon: Sparkles },
-  { id: 'ghibli', label: 'Studio Ghibli', Icon: Leaf },
-  { id: 'onepiece', label: 'One Piece', Icon: Compass }
+  { id: 'light', label: 'Light', Icon: Sun, customIcon: '/images/theme-icons/notes.png' },
+  { id: 'purple', label: 'Deep Purple', Icon: Moon, customIcon: '/images/theme-icons/explore-compass.png' },
+  { id: 'blue', label: 'Ocean Blue', Icon: Waves, customIcon: '/images/theme-icons/calendar.png' },
+  { id: 'graphite', label: 'Graphite Dark', Icon: Circle, customIcon: '/images/theme-icons/notifications.png' },
+  { id: 'zen', label: 'Zen White', Icon: Sparkles, customIcon: '/images/theme-icons/support-help.png' },
+  { id: 'green', label: 'Forest Green', Icon: Leaf, customIcon: '/images/theme-icons/goal-target.png' },
+  { id: 'anime', label: 'Anime Dream', Icon: Sparkles, customIcon: '/images/theme-icons/checklist.png' },
+  { id: 'ghibli', label: 'Studio Ghibli', Icon: Leaf, customIcon: '/images/theme-icons/ship2.png' },
+  { id: 'onepiece', label: 'One Piece', Icon: Compass, customIcon: '/images/theme-icons/jolly-roger.png' }
 ];
 
 function SettingsPage({
@@ -68,7 +69,15 @@ function SettingsPage({
         <div className="settings-card">
           <div className="settings-option">
             <div className="settings-option-icon">
-              <Sun size={21} />
+              {theme === 'onepiece' ? (
+                <img
+                  src="/images/theme-icons/compass.png"
+                  alt=""
+                  className="theme-custom-icon"
+                />
+              ) : (
+                <Sun size={21} />
+              )}
             </div>
 
             <div className="settings-option-content">
@@ -78,17 +87,24 @@ function SettingsPage({
           </div>
 
           <div className="settings-theme-options">
-            {THEME_OPTIONS.map(({ id, label, Icon }) => (
+            {THEME_OPTIONS.map(({ id, label, Icon, customIcon }) => (
               <button
                 key={id}
                 type="button"
-                className={`settings-theme-button ${
-                  theme === id ? 'active' : ''
-                }`}
+                className={`settings-theme-button ${theme === id ? 'active' : ''
+                  }`}
                 onClick={() => onThemeChange(id)}
                 aria-pressed={theme === id}
               >
-                <Icon size={17} />
+                {theme === 'onepiece' && customIcon ? (
+                  <img
+                    src={customIcon}
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <Icon size={17} />
+                )}
                 <span>{label}</span>
                 {theme === id && <Check size={16} />}
               </button>
@@ -103,7 +119,15 @@ function SettingsPage({
         <div className="settings-card">
           <div className="settings-option">
             <div className="settings-option-icon">
-              <Smartphone size={21} />
+              {theme === 'onepiece' ? (
+                <img
+                  src="/images/theme-icons/ship.png"
+                  alt=""
+                  className="theme-custom-icon"
+                />
+              ) : (
+                <Smartphone size={21} />
+              )}
             </div>
 
             <div className="settings-option-content">
