@@ -9,7 +9,11 @@ import {
 } from '../utils/transactionUtils';
 
 export default function useTransactions() {
-  const { expenses, categories: customCategories } = useExpenseData();
+  const {
+    expenses,
+    categories: customCategories,
+    accounts
+  } = useExpenseData();
   const [search, setSearch] = useState('');
   const [selectedExpense, setSelectedExpense] = useState(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -113,7 +117,7 @@ export default function useTransactions() {
   };
 
   return {
-    expenses, customCategories, search, selectedExpense, setSelectedExpense,
+    expenses, customCategories, accounts, search, selectedExpense, setSelectedExpense,
     visibleCount, setVisibleCount, isSearching, isFilterOpen, setIsFilterOpen,
     appliedFilters, draftFilters, setDraftFilters, filterError, setFilterError,
     filteredExpenses, groupedExpenses, totalSpent, allCategories, hasActiveFilters,

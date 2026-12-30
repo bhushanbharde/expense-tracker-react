@@ -116,6 +116,31 @@ export default function ProfileHomeSection({
             <button
               type="button"
               className="profile-menu-item"
+              onClick={() => onNavigate('accounts')}
+            >
+              <span className="profile-menu-icon">
+                {theme === 'onepiece' ? (
+                  <img
+                    src="/images/theme-icons/treasure-chest.png"
+                    alt=""
+                    className="theme-custom-icon"
+                  />
+                ) : (
+                  <Wallet size={20} />
+                )}
+              </span>
+
+              <span className="profile-menu-text">
+                <strong>Accounts & Wallets</strong>
+                <small>Manage bank accounts, cash and cards</small>
+              </span>
+
+              <ChevronRight size={20} />
+            </button>
+
+            <button
+              type="button"
+              className="profile-menu-item"
               onClick={() => onNavigate('budget')}
             >
               <span className="profile-menu-icon">

@@ -12,3 +12,5 @@ export {
   calculateAccountBalance,
   calculateAccountBalances
 } from './utils/accountUtils';
+
+export { default as AccountsManagementSection } from './components/AccountsManagementSection';

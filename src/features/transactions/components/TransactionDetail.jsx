@@ -3,7 +3,8 @@ import CategoryBadge from '../../categories/components/CategoryBadge';
 import { getCategoryColorStyle } from '../../categories/services/categoryService';
 import { formatTransactionCurrency, getTransactionDateLabel } from '../utils/transactionUtils';
 
-export default function TransactionDetail({ expense, customCategories, onBack }) {
+export default function TransactionDetail({ expense, customCategories, accounts = [], onBack }) {
+  const accountName = accounts.find((account) => account.id === expense.accountId)?.name || 'Primary Account';
   const categoryStyle = getCategoryColorStyle(expense.category, customCategories);
 
   return (
@@ -24,6 +25,7 @@ export default function TransactionDetail({ expense, customCategories, onBack })
       <div className="transaction-detail-card">
         <div className="transaction-detail-row"><span>Category</span><strong>{expense.category}</strong></div>
         <div className="transaction-detail-row"><span>Date</span><strong>{getTransactionDateLabel(expense.date)}</strong></div>
+        <div className="transaction-detail-row"><span>Account</span><strong>{accountName}</strong></div>
         <div className="transaction-detail-row"><span>Amount</span><strong>{formatTransactionCurrency(expense.amount)}</strong></div>
         {expense.note && <div className="transaction-detail-row"><span>Note</span><strong>{expense.note}</strong></div>}
       </div>

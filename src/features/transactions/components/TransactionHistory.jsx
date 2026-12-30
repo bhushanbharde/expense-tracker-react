@@ -3,7 +3,8 @@ import CategoryBadge from '../../categories/components/CategoryBadge';
 import { getCategoryColorStyle } from '../../categories/services/categoryService';
 import { formatTransactionCurrency, getTransactionDateLabel } from '../utils/transactionUtils';
 
-export default function TransactionHistory({ filteredExpenses, groupedExpenses, visibleCount, search, customCategories, onSelectExpense, onLoadMore }) {
+export default function TransactionHistory({ filteredExpenses, groupedExpenses, visibleCount, search, customCategories, accounts = [], onSelectExpense, onLoadMore }) {
+  const accountNames = new Map(accounts.map((account) => [account.id, account.name]));
   return (
     <section className="transaction-history">
       <div className="transaction-section-heading">
@@ -21,7 +22,11 @@ export default function TransactionHistory({ filteredExpenses, groupedExpenses, 
                     <CategoryBadge category={expense.category} customCategories={customCategories} colorStyle={categoryStyle} size={20} variant="history" />
                     <div className="transaction-history-details">
                       <strong>{expense.note.trim() || expense.category}</strong>
-                      <span>{expense.category}</span>
+                      <span>
+                        {expense.category}
+                        {' · '}
+                        {accountNames.get(expense.accountId) || 'Primary Account'}
+                      </span>
                     </div>
                     <strong className="transaction-history-amount">{formatTransactionCurrency(expense.amount)}</strong>
                     <ChevronRight size={17} className="transaction-chevron" />

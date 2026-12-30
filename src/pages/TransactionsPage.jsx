@@ -10,7 +10,7 @@ import './TransactionsPage.css';
 export default function TransactionsPage({ theme }) {
   const transactions = useTransactions();
   const {
-    expenses, customCategories, search, selectedExpense, setSelectedExpense,
+    expenses, customCategories, accounts, search, selectedExpense, setSelectedExpense,
     visibleCount, setVisibleCount, isSearching, isFilterOpen, setIsFilterOpen,
     draftFilters, setDraftFilters, filterError, setFilterError,
     filteredExpenses, groupedExpenses, totalSpent, allCategories, hasActiveFilters,
@@ -18,7 +18,7 @@ export default function TransactionsPage({ theme }) {
   } = transactions;
 
   if (selectedExpense) {
-    return <TransactionDetail expense={selectedExpense} customCategories={customCategories} onBack={() => setSelectedExpense(null)} />;
+    return <TransactionDetail expense={selectedExpense} customCategories={customCategories} accounts={accounts} onBack={() => setSelectedExpense(null)} />;
   }
 
   return (
@@ -51,6 +51,7 @@ export default function TransactionsPage({ theme }) {
         visibleCount={visibleCount}
         search={search}
         customCategories={customCategories}
+        accounts={accounts}
         onSelectExpense={setSelectedExpense}
         onLoadMore={() => setVisibleCount((count) => count + 50)}
       />

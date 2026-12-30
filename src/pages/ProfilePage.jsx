@@ -17,6 +17,7 @@ import BudgetSettingsSection from '../features/profile/components/BudgetSettings
 import BackupRestoreSection from '../features/profile/components/BackupRestoreSection';
 import AccountSyncSection from '../features/profile/components/AccountSyncSection';
 import CategoryManagementSection from '../features/categories/components/CategoryManagementSection';
+import AccountsManagementSection from '../features/accounts/components/AccountsManagementSection';
 
 // --------------------------------------------------
 // PROFILE PAGE
@@ -34,7 +35,10 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
     setBudget,
     categories,
     setCategories,
-    setExpenses
+    setExpenses,
+    accounts,
+    transfers,
+    setAccounts
   } = useExpenseData();
 
   // ------------------------------------------------
@@ -69,6 +73,7 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
 
   const sections = {
     account: 'Account & Cloud Sync',
+    accounts: 'Accounts & Wallets',
     budget: 'Budget',
     categories: 'Category Management',
     backup: 'Backup & Restore'
@@ -178,6 +183,15 @@ function ProfilePage({ theme, onThemeChange, initialSection = 'main' }) {
       {/* ==========================================
           BUDGET
       ========================================== */}
+
+      {activeSection === 'accounts' && (
+        <AccountsManagementSection
+          accounts={accounts}
+          expenses={expenses}
+          transfers={transfers}
+          setAccounts={setAccounts}
+        />
+      )}
 
       {activeSection === 'budget' && (
         <BudgetSettingsSection

@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { useExpenseData } from '../../context/useExpenseData';
 import { getAllCategories } from '../../features/categories/services/categoryService';
 import { toISO } from '../../services/expenseService';
+import { DEFAULT_ACCOUNT_ID } from '../../features/accounts/services/accountService';
 
 import './ExpenseForm.css';
 
@@ -15,6 +16,7 @@ function ExpenseForm({
 }) {
   const {
     categories: customCategories,
+    accounts,
     addExpense,
     updateExpense
   } = useExpenseData();
@@ -32,7 +34,14 @@ function ExpenseForm({
     initialExpense?.date || toISO(new Date())
   );
   const [note, setNote] = useState(() => initialExpense?.note || '');
+  const [accountId, setAccountId] = useState(() =>
+    String(initialExpense?.accountId || DEFAULT_ACCOUNT_ID)
+  );
   const [error, setError] = useState('');
+
+  const selectableAccounts = accounts.filter((account) =>
+    !account.isArchived || account.id === accountId
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -61,7 +70,8 @@ function ExpenseForm({
         amount,
         category,
         date,
-        note
+        note,
+        accountId
       };
 
       if (isEditing) {
@@ -146,6 +156,22 @@ function ExpenseForm({
                 {allCategories.map((item) => (
                   <option key={item.name} value={item.name}>
                     {item.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="expense-form-field">
+              <label htmlFor="expense-account">Paid from</label>
+              <select
+                id="expense-account"
+                value={accountId}
+                onChange={(event) => setAccountId(event.target.value)}
+                required
+              >
+                {selectableAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.name}{account.isArchived ? ' (Archived)' : ''}
                   </option>
                 ))}
               </select>
